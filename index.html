@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#0a0a0a" />
+<title>GooseHost — 探索web的边界</title>
+<meta name="description" content="GooseHost 是一个开源开发者组织，打造轻盈、开放、好用的互联网工具。旗下产品包括 GooseHost 静态网站托管、CLI、开放 API 与社区广场。" />
+<link rel="icon" type="image/png" href="icons/icon-128x128.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@400;500&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet" />
+<style>
+/* ============================================================
+   GooseHost org — MD3 tonal palette × brand green
+   ============================================================ */
+:root{
+  --md-sys-color-primary:#00693E;
+  --md-sys-color-on-primary:#FFFFFF;
+  --md-sys-color-primary-container:#B9F2D2;
+  --md-sys-color-on-primary-container:#00220F;
+  --md-sys-color-secondary:#4B6156;
+  --md-sys-color-on-secondary:#FFFFFF;
+  --md-sys-color-secondary-container:#D3E5DA;
+  --md-sys-color-on-secondary-container:#354A3F;
+  --md-sys-color-tertiary:#5A5B7A;
+  --md-sys-color-on-tertiary:#FFFFFF;
+  --md-sys-color-tertiary-container:#E0DFF5;
+  --md-sys-color-on-tertiary-container:#41415E;
+  --md-sys-color-error:#B3261E;
+  --md-sys-color-surface:#F8FBF9;
+  --md-sys-color-surface-dim:#DDE5DF;
+  --md-sys-color-surface-bright:#F8FBF9;
+  --md-sys-color-on-surface:#14251C;
+  --md-sys-color-on-surface-variant:#465A50;
+  --md-sys-color-outline:#6B7E73;
+  --md-sys-color-outline-variant:#CAD8CF;
+  --md-sys-color-surface-container-lowest:#FFFFFF;
+  --md-sys-color-surface-container-low:#F3F7F4;
+  --md-sys-color-surface-container:#EDF3EF;
+  --md-sys-color-surface-container-high:#E6EEE9;
+  --md-sys-color-surface-container-highest:#DFE8E2;
+  --md-sys-color-inverse-surface:#2D3831;
+  --md-sys-color-inverse-on-surface:#F0F5F1;
+  --md-sys-color-inverse-primary:#8FE9B8;
+  --elev1:0 1px 2px rgba(0,0,0,.10),0 1px 3px 1px rgba(0,0,0,.06);
+  --elev2:0 2px 6px 2px rgba(0,0,0,.08),0 1px 2px rgba(0,0,0,.10);
+  --elev3:0 4px 14px 3px rgba(0,0,0,.10),0 2px 4px rgba(0,0,0,.08);
+  --r-sm:12px;--r-md:16px;--r-lg:24px;--r-xl:32px;--r-full:999px;
+  --maxw:1180px;
+}
+[data-theme="dark"]{
+  --md-sys-color-primary:#7BE3A6;
+  --md-sys-color-on-primary:#00391C;
+  --md-sys-color-primary-container:#005231;
+  --md-sys-color-on-primary-container:#A8EFC7;
+  --md-sys-color-secondary:#B1C5B9;
+  --md-sys-color-on-secondary:#222F28;
+  --md-sys-color-secondary-container:#3A4B40;
+  --md-sys-color-on-secondary-container:#CDDCD2;
+  --md-sys-color-tertiary:#C0C0DE;
+  --md-sys-color-on-tertiary:#2A2A45;
+  --md-sys-color-tertiary-container:#454562;
+  --md-sys-color-on-tertiary-container:#DEDEFA;
+  --md-sys-color-surface:#0B100D;
+  --md-sys-color-surface-dim:#080B09;
+  --md-sys-color-surface-bright:#303A33;
+  --md-sys-color-on-surface:#E2EDE6;
+  --md-sys-color-on-surface-variant:#BCCBC1;
+  --md-sys-color-outline:#8A9C90;
+  --md-sys-color-outline-variant:#3E4B42;
+  --md-sys-color-surface-container-lowest:#080B09;
+  --md-sys-color-surface-container-low:#131A15;
+  --md-sys-color-surface-container:#19211B;
+  --md-sys-color-surface-container-high:#232D26;
+  --md-sys-color-surface-container-highest:#2D3830;
+  --md-sys-color-inverse-surface:#E2EDE6;
+  --md-sys-color-inverse-on-surface:#2D3831;
+  --md-sys-color-inverse-primary:#00693E;
+  --elev1:0 1px 2px rgba(0,0,0,.5),0 1px 3px 1px rgba(0,0,0,.4);
+  --elev2:0 2px 8px 2px rgba(0,0,0,.45),0 1px 2px rgba(0,0,0,.5);
+  --elev3:0 6px 18px 4px rgba(0,0,0,.5),0 2px 4px rgba(0,0,0,.45);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:Roboto,"Microsoft YaHei",sans-serif;background:var(--md-sys-color-surface);color:var(--md-sys-color-on-surface);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+::selection{background:var(--md-sys-color-primary-container);color:var(--md-sys-color-on-primary-container)}
+.ms{font-family:"Material Symbols Outlined";font-weight:normal;font-style:normal;font-size:24px;line-height:1;letter-spacing:normal;text-transform:none;display:inline-block;white-space:nowrap;word-wrap:normal;direction:ltr;-webkit-font-feature-settings:"liga";font-feature-settings:"liga";-webkit-font-smoothing:antialiased;vertical-align:middle}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 24px}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:48px;padding:0 24px;border-radius:var(--r-full);font-size:14px;font-weight:500;transition:background .2s,box-shadow .2s,transform .1s;white-space:nowrap}
+.btn:hover{box-shadow:var(--elev1)}.btn:active{transform:scale(.98)}
+.btn--filled{background:var(--md-sys-color-primary);color:var(--md-sys-color-on-primary)}
+.btn--filled:hover{box-shadow:var(--elev2)}
+.btn--tonal{background:var(--md-sys-color-secondary-container);color:var(--md-sys-color-on-secondary-container)}
+.btn--outlined{border:1px solid var(--md-sys-color-outline);color:var(--md-sys-color-primary)}
+.btn--outlined:hover{background:color-mix(in srgb,var(--md-sys-color-primary) 8%,transparent);border-color:var(--md-sys-color-primary)}
+.btn .ms{font-size:19px}
+
+/* splash */
+.splash{position:fixed;inset:0;z-index:200;background:var(--md-sys-color-surface);display:grid;place-items:center;transition:opacity .5s ease,visibility .5s}
+.splash.hide{opacity:0;visibility:hidden;pointer-events:none}
+.splash-inner{display:flex;flex-direction:column;align-items:center;gap:24px}
+.splash svg{width:180px;height:90px}
+.splash path{fill:none;stroke:var(--md-sys-color-primary);stroke-width:4;stroke-linecap:round;stroke-dasharray:320;stroke-dashoffset:320;animation:draw 1.2s ease forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.brand-wordmark{width:210px;height:50px;background-color:var(--md-sys-color-primary);-webkit-mask:url('logo.svg') center/contain no-repeat;mask:url('logo.svg') center/contain no-repeat}
+
+/* app bar */
+.appbar{position:sticky;top:0;z-index:100;height:64px;background:color-mix(in srgb,var(--md-sys-color-surface) 85%,transparent);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid transparent;transition:border-color .2s,box-shadow .2s}
+.appbar.scrolled{border-bottom-color:var(--md-sys-color-outline-variant);box-shadow:var(--elev1)}
+.appbar-inner{max-width:var(--maxw);margin:0 auto;padding:0 24px;height:100%;display:flex;align-items:center;gap:20px}
+.brand{display:flex;align-items:center;gap:8px}
+.brand .brand-wordmark{width:136px;height:32px}
+.nav{display:flex;gap:2px;margin-left:24px}
+.nav a{padding:10px 14px;border-radius:var(--r-full);font-size:14px;font-weight:500;color:var(--md-sys-color-on-surface-variant);transition:background .2s,color .2s}
+.nav a:hover{background:color-mix(in srgb,var(--md-sys-color-primary) 10%,transparent);color:var(--md-sys-color-primary)}
+.appbar-actions{margin-left:auto;display:flex;align-items:center;gap:8px}
+.icon-btn{width:44px;height:44px;border-radius:50%;display:inline-grid;place-items:center;transition:background .2s;color:var(--md-sys-color-on-surface-variant)}
+.icon-btn:hover{background:color-mix(in srgb,var(--md-sys-color-primary) 10%,transparent)}
+.menu-toggle{display:none}
+
+/* hero */
+.hero{position:relative;min-height:calc(100vh - 64px);padding:88px 0 0;text-align:center;overflow:hidden}
+.hero::before{content:"";position:absolute;top:-300px;left:50%;transform:translateX(-50%);width:920px;height:660px;border-radius:50%;background:radial-gradient(ellipse,color-mix(in srgb,var(--md-sys-color-primary) 16%,transparent),transparent 70%);pointer-events:none}
+.hero>*{position:relative;z-index:1}
+.hero h1{font-size:clamp(36px,5vw,58px);line-height:1.14;letter-spacing:-.035em;font-weight:700;margin-bottom:22px}
+.hero h1 .hl{color:var(--md-sys-color-primary)}
+.hero-sub{font-size:17px;line-height:1.8;color:var(--md-sys-color-on-surface-variant);max-width:680px;margin:0 auto 28px}
+.hero-cta{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-bottom:42px}
+.stats{display:flex;justify-content:center;gap:76px;flex-wrap:wrap}
+.stat .num{font-size:32px;font-weight:700;letter-spacing:-.03em;color:var(--md-sys-color-primary)}
+.stat .lbl{font-size:13px;color:var(--md-sys-color-on-surface-variant);margin-top:4px}
+
+/* sections */
+section{padding:72px 0}
+.band{background:var(--md-sys-color-surface-container-low)}
+.section-head{text-align:center;max-width:640px;margin:0 auto 48px}
+.section-head h2{font-size:clamp(28px,3.6vw,40px);letter-spacing:-.03em;line-height:1.2;margin-bottom:14px}
+.section-head p{color:var(--md-sys-color-on-surface-variant);font-size:16px;line-height:1.7}
+
+/* products */
+.product-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
+.product{background:var(--md-sys-color-surface-container-lowest);border:1px solid var(--md-sys-color-outline-variant);border-radius:var(--r-xl);padding:30px;transition:transform .2s,box-shadow .2s,border-color .2s;position:relative;overflow:hidden}
+.product:hover{transform:translateY(-4px);box-shadow:var(--elev2);border-color:var(--md-sys-color-primary)}
+.product.featured{background:linear-gradient(140deg,var(--md-sys-color-primary-container),var(--md-sys-color-surface-container-lowest) 70%);border-color:var(--md-sys-color-primary)}
+.product-top{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.product-icon{width:52px;height:52px;border-radius:var(--r-md);display:grid;place-items:center;background:var(--md-sys-color-primary-container);color:var(--md-sys-color-on-primary-container);flex:none}
+.product.featured .product-icon{background:transparent}
+.product-icon img{width:100%;height:100%;display:block;border-radius:inherit;object-fit:cover}
+.product:nth-child(2) .product-icon{background:var(--md-sys-color-secondary-container);color:var(--md-sys-color-on-secondary-container)}
+.product:nth-child(3) .product-icon{background:var(--md-sys-color-tertiary-container);color:var(--md-sys-color-on-tertiary-container)}
+.product-icon .ms{font-size:27px}
+.product h3{font-size:20px;letter-spacing:-.01em}
+.product .badge{margin-left:auto;height:26px;padding:0 12px;border-radius:var(--r-full);background:var(--md-sys-color-primary);color:var(--md-sys-color-on-primary);font-size:11px;font-weight:500;display:inline-flex;align-items:center}
+.product>p{font-size:14px;line-height:1.7;color:var(--md-sys-color-on-surface-variant);min-height:48px;margin-bottom:18px}
+.product-tags{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+.tag{height:28px;padding:0 12px;border-radius:var(--r-full);background:var(--md-sys-color-surface-container);color:var(--md-sys-color-on-surface-variant);font-size:12px;display:inline-flex;align-items:center}
+.product-link{display:inline-flex;align-items:center;gap:6px;color:var(--md-sys-color-primary);font-size:14px;font-weight:500}
+.product-link .ms{font-size:18px;transition:transform .2s}
+.product:hover .product-link .ms{transform:translateX(4px)}
+.more-entry{display:flex;justify-content:center;margin-top:20px}
+
+/* values */
+.value-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.value{text-align:center;padding:32px 26px;background:var(--md-sys-color-surface-container-lowest);border:1px solid var(--md-sys-color-outline-variant);border-radius:var(--r-lg)}
+.value-icon{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;margin:0 auto 18px;background:var(--md-sys-color-primary-container);color:var(--md-sys-color-on-primary-container)}
+.value:nth-child(2) .value-icon{background:var(--md-sys-color-secondary-container);color:var(--md-sys-color-on-secondary-container)}
+.value:nth-child(3) .value-icon{background:var(--md-sys-color-tertiary-container);color:var(--md-sys-color-on-tertiary-container)}
+.value h3{font-size:18px;margin-bottom:10px}
+.value p{font-size:14px;line-height:1.7;color:var(--md-sys-color-on-surface-variant)}
+
+/* open source callout */
+.opensource{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center}
+.opensource-text h2{font-size:clamp(28px,3.6vw,40px);letter-spacing:-.03em;line-height:1.2;margin-bottom:18px}
+.opensource-text p{font-size:16px;line-height:1.8;color:var(--md-sys-color-on-surface-variant);margin-bottom:24px}
+.code-card{background:var(--md-sys-color-surface-container-lowest);border:1px solid var(--md-sys-color-outline-variant);border-radius:var(--r-lg);overflow:hidden;box-shadow:var(--elev2)}
+.code-bar{display:flex;align-items:center;gap:6px;padding:14px 16px;border-bottom:1px solid var(--md-sys-color-outline-variant)}
+.code-bar i{width:10px;height:10px;border-radius:50%;display:block}
+.code-bar i:nth-child(1){background:#FF605C}.code-bar i:nth-child(2){background:#FFBD44}.code-bar i:nth-child(3){background:#00CA4E}
+.code-bar span{margin-left:12px;font-family:"Roboto Mono",monospace;font-size:12px;color:var(--md-sys-color-on-surface-variant)}
+.code-body{padding:22px;font-family:"Roboto Mono",monospace;font-size:13px;line-height:1.9;color:var(--md-sys-color-on-surface-variant)}
+.code-body .c{color:var(--md-sys-color-outline)}
+.code-body .k{color:var(--md-sys-color-primary);font-weight:500}
+.code-body .g{color:var(--md-sys-color-tertiary)}
+
+/* community */
+.community-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.community{background:var(--md-sys-color-surface-container-lowest);border:1px solid var(--md-sys-color-outline-variant);border-radius:var(--r-lg);padding:26px;display:flex;align-items:center;gap:16px;transition:border-color .2s,transform .2s}
+.community:hover{border-color:var(--md-sys-color-primary);transform:translateY(-3px)}
+.community .ms{font-size:28px;color:var(--md-sys-color-primary)}
+.community h4{font-size:16px;margin-bottom:4px}
+.community p{font-size:13px;color:var(--md-sys-color-on-surface-variant)}
+
+/* cta */
+.cta{padding-bottom:88px}
+.cta-card{background:linear-gradient(120deg,#00693E,#00492B);border-radius:var(--r-xl);padding:60px 40px;text-align:center;color:#FFFFFF;position:relative;overflow:hidden}
+.cta-card::before{content:"";position:absolute;width:420px;height:420px;border-radius:50%;background:rgba(255,255,255,.08);top:-220px;right:-120px}
+.cta-card>*{position:relative}
+.cta-card h2{font-size:clamp(26px,3.6vw,38px);letter-spacing:-.03em;margin-bottom:12px}
+.cta-card p{font-size:16px;opacity:.9;margin-bottom:28px}
+.cta-card .btn{background:#FFFFFF;color:#00693E}
+
+/* footer */
+footer{background:var(--md-sys-color-surface-container-low);padding:52px 0 36px;text-align:center;font-size:13px;color:var(--md-sys-color-on-surface-variant);line-height:2}
+footer a{color:var(--md-sys-color-primary)}
+footer a:hover{text-decoration:underline}
+.footer-links{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;margin-bottom:10px}
+
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .6s cubic-bezier(.2,.7,.3,1),transform .6s cubic-bezier(.2,.7,.3,1)}
+.reveal.in{opacity:1;transform:none}
+/* 错位方向：同组第 2 个从左侧滑入、第 3 个从右侧滑入、第 4 个放大淡入 */
+.reveal:nth-child(2){transform:translateX(-22px)}
+.reveal:nth-child(3){transform:translateX(22px)}
+.reveal:nth-child(4){transform:scale(.94)}
+.reveal.in:nth-child(2),.reveal.in:nth-child(3),.reveal.in:nth-child(4){transform:none}
+
+/* ---------- Motion ---------- */
+.progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:150;background:var(--md-sys-color-primary);box-shadow:0 0 10px var(--md-sys-color-primary);transition:width .08s linear}
+.hero h1 .hl{background:linear-gradient(90deg,var(--md-sys-color-primary),var(--md-sys-color-tertiary),var(--md-sys-color-primary));background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shimmer 6s linear infinite}
+@keyframes shimmer{to{background-position:200% center}}
+.hero::before{transform:translateX(-50%) translateY(var(--hy,0px))}
+.product::before{content:"";position:absolute;inset:0;background:radial-gradient(380px circle at var(--mx,50%) var(--my,50%),color-mix(in srgb,var(--md-sys-color-primary) 14%,transparent),transparent 45%);opacity:0;transition:opacity .25s;pointer-events:none}
+.product:hover::before{opacity:1}
+.product>*{position:relative;z-index:1}
+.code-body>div{opacity:0;transform:translateX(-10px);transition:opacity .4s ease,transform .4s ease}
+.code-card.in .code-body>div{opacity:1;transform:none}
+.code-card.in .code-body>div:nth-child(1){transition-delay:.05s}
+.code-card.in .code-body>div:nth-child(2){transition-delay:.15s}
+.code-card.in .code-body>div:nth-child(3){transition-delay:.25s}
+.code-card.in .code-body>div:nth-child(4){transition-delay:.35s}
+.code-card.in .code-body>div:nth-child(5){transition-delay:.45s}
+.code-card.in .code-body>div:nth-child(6){transition-delay:.55s}
+.nav a.active{background:color-mix(in srgb,var(--md-sys-color-primary) 14%,transparent);color:var(--md-sys-color-primary)}
+@media(max-width:960px){
+  .product-grid,.opensource{grid-template-columns:1fr;gap:24px}
+  .value-grid,.community-grid{grid-template-columns:1fr}
+  .nav{display:none;position:absolute;top:64px;left:0;right:0;background:var(--md-sys-color-surface-container-low);flex-direction:column;align-items:stretch;margin:0;padding:12px 24px 20px;box-shadow:var(--elev2)}
+  .nav.open{display:flex}.nav a{padding:14px}
+  .menu-toggle{display:inline-grid}
+}
+@media(max-width:640px){section{padding:68px 0}.hero{min-height:calc(100vh - 64px);padding:64px 0 0}.stats{gap:36px}.cta-card{padding:44px 22px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}.reveal,.code-body>div{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<div class="progress" id="progress"></div>
+
+<div class="splash" id="splash"><div class="splash-inner">
+  <svg viewBox="0 0 200 100" xmlns="http://www.w3.org/2000/svg"><path d="M 50,50 C 50,20 80,20 100,50 C 120,80 150,80 150,50 C 150,20 120,20 100,50 C 80,80 50,80 50,50 Z"/></svg>
+  <div class="brand-wordmark"></div>
+</div></div>
+
+<header class="appbar" id="appbar">
+  <div class="appbar-inner">
+    <a class="brand" href="#top" aria-label="GooseHost 首页"><span class="brand-wordmark"></span></a>
+    <nav class="nav" id="nav" aria-label="主导航">
+      <a href="#products">产品</a>
+      <a href="works.html">作品</a>
+      <a href="#about">关于我们</a>
+      <a href="#opensource">开源</a>
+      <a href="#community">社区</a>
+    </nav>
+    <div class="appbar-actions">
+      <button class="icon-btn" id="themeToggle" aria-label="切换深浅主题"><span class="ms" id="themeIcon">light_mode</span></button>
+      <a href="https://github.com/GooseHost/" target="_blank" rel="noopener" class="btn btn--tonal" style="height:40px;padding:0 18px"><span class="ms">code</span>GitHub</a>
+      <button class="icon-btn menu-toggle" id="menuToggle" aria-label="打开菜单"><span class="ms">menu</span></button>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+
+<section class="hero">
+  <div class="wrap">
+    <h1 class="reveal">探索web的<span class="hl">边界</span></h1>
+    <p class="hero-sub reveal">GooseHost 是一个由开发者组成的开源组织。<br>我们相信工具应当简单、免费、不打扰用户——从静态托管到开发者工具，持续造点好用的东西。</p>
+    <div class="hero-cta reveal">
+      <a href="#products" class="btn btn--filled"><span class="ms">grid_view</span>认识我们的产品</a>
+      <a href="works.html" class="btn btn--outlined"><span class="ms">apps</span>浏览全部作品</a>
+    </div>
+    <div class="stats reveal">
+      <div class="stat"><div class="num" id="statProducts" data-count="0">0</div><div class="lbl">产品与服务</div></div>
+      <div class="stat"><div class="num" data-count="100" data-suffix="%">0</div><div class="lbl">开源精神</div></div>
+      <div class="stat"><div class="num">0</div><div class="lbl">广告与追踪</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Products ===== -->
+<section class="band" id="products">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <h2>我们的产品</h2>
+      <p>围绕「让上网更简单」，我们做了这些工具。其中 GooseHost 是我们的旗舰产品。</p>
+    </div>
+    <div class="product-grid" id="productGrid">
+      <article class="product featured reveal">
+        <div class="product-top">
+          <div class="product-icon"><img src="icons/icon-128x128.png" alt="GooseHost 图标" /></div>
+          <h3>GooseHost</h3>
+          <span class="badge">旗舰</span>
+        </div>
+        <p>免费静态网站托管。粘贴 HTML 即部署，全球 CDN 加速，短链接分享，无广告无追踪。</p>
+        <div class="product-tags"><span class="tag">静态托管</span><span class="tag">全球 CDN</span><span class="tag">短链接</span><span class="tag">1GB 空间</span></div>
+        <a href="https://host.goose.cc.cd/" target="_blank" rel="noopener" class="product-link">访问产品 <span class="ms">arrow_forward</span></a>
+      </article>
+      <article class="product reveal">
+        <div class="product-top">
+          <div class="product-icon"><span class="ms">terminal</span></div>
+          <h3>GooseHost CLI</h3>
+        </div>
+        <p>命令行部署工具。一条命令把本地项目送上全球 CDN，也能接入 CI/CD 自动发布。</p>
+        <div class="product-tags"><span class="tag">Go 编写</span><span class="tag">命令行</span><span class="tag">CI/CD</span></div>
+        <a href="https://github.com/GooseHost/GooseHost-CLI" target="_blank" rel="noopener" class="product-link">查看仓库 <span class="ms">arrow_forward</span></a>
+      </article>
+    </div>
+    <div class="more-entry reveal"><a href="works.html" class="btn btn--outlined"><span class="ms">apps</span>查看更多作品 <span class="ms">arrow_forward</span></a></div>
+  </div>
+</section>
+
+<!-- ===== About / values ===== -->
+<section id="about">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <h2>我们相信什么</h2>
+      <p>这是 GooseHost 做每个决定时的出发点。</p>
+    </div>
+    <div class="value-grid">
+      <div class="value reveal"><div class="value-icon"><span class="ms">bolt</span></div><h3>简单优先</h3><p>能用一步完成的事，绝不让用户走两步。工具应该适应人，而不是反过来。</p></div>
+      <div class="value reveal"><div class="value-icon"><span class="ms">open_in_new</span></div><h3>开源开放</h3><p>代码公开、文档完整。欢迎任何人阅读、贡献、提想法，也欢迎自己托管。</p></div>
+      <div class="value reveal"><div class="value-icon"><span class="ms">visibility_off</span></div><h3>不打扰用户</h3><p>不收费、不插广告、不追踪。我们靠热爱驱动，而不是消耗用户的注意力。</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Open source ===== -->
+<section class="band" id="opensource">
+  <div class="wrap opensource">
+    <div class="opensource-text reveal">
+      <h2>开源，是默认选项</h2>
+      <p>从静态托管到 CLI，GooseHost 的项目都在 GitHub 上公开。无论你是想读源码、提 Issue，还是把它部署到自己的服务器，大门都敞开着。</p>
+      <a href="https://github.com/GooseHost/" target="_blank" rel="noopener" class="btn btn--filled"><span class="ms">code</span>前往 GitHub 组织</a>
+    </div>
+    <div class="code-card reveal">
+      <div class="code-bar"><i></i><i></i><i></i><span>terminal</span></div>
+      <div class="code-body">
+        <div><span class="c"># 用 CLI 部署一个静态站点</span></div>
+        <div><span class="k">$</span> goosehost login</div>
+        <div><span class="g">✓</span> 登录成功</div>
+        <div><span class="k">$</span> goosehost deploy ./dist</div>
+        <div><span class="g">✓</span> 部署完成</div>
+        <div><span class="g">✓</span> https://page.goose.cc.cd/s/you</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Community ===== -->
+<section id="community">
+  <div class="wrap">
+    <div class="section-head reveal"><h2>和我们一起玩</h2><p>有问题、有想法，或者只是想打个招呼。</p></div>
+    <div class="community-grid">
+      <a class="community reveal" href="https://github.com/GooseHost/" target="_blank" rel="noopener"><span class="ms">code</span><div><h4>GitHub</h4><p>源码、Issue 与讨论</p></div></a>
+      <a class="community reveal" href="https://qm.qq.com/q/PBzrpi8Zyi" target="_blank" rel="noopener"><span class="ms">groups</span><div><h4>交流群</h4><p>QQ 群实时聊天</p></div></a>
+      <a class="community reveal" href="https://status.goose.cc.cd/" target="_blank" rel="noopener"><span class="ms">monitor_heart</span><div><h4>状态页</h4><p>服务运行状态</p></div></a>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CTA ===== -->
+<section class="cta">
+  <div class="wrap">
+    <div class="cta-card reveal">
+      <h2>一起做点有意思的事</h2>
+      <p>无论是用我们的产品，还是参与开发，GooseHost 都欢迎你。</p>
+      <a href="https://github.com/GooseHost/" target="_blank" rel="noopener" class="btn btn--filled"><span class="ms">rocket_launch</span>从 GitHub 开始</a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="footer-links">
+      <a href="#products">产品</a>
+      <a href="https://host.goose.cc.cd/docs/" target="_blank" rel="noopener">使用手册</a>
+      <a href="https://host.goose.cc.cd/api-docs/" target="_blank" rel="noopener">API 文档</a>
+      <a href="https://page.goose.cc.cd/md/cli/" target="_blank" rel="noopener">CLI 文档</a>
+      <a href="https://host.goose.cc.cd/changelog/" target="_blank" rel="noopener">更新日志</a>
+      <a href="https://host.goose.cc.cd/docs/?doc=terms" target="_blank" rel="noopener">用户协议</a>
+      <a href="https://status.goose.cc.cd/" target="_blank" rel="noopener">系统状态</a>
+      <a href="https://github.com/GooseHost/" target="_blank" rel="noopener">GitHub</a>
+    </div>
+    © 2026 GooseHost · 探索web的边界 · <a href="https://icp.osjz.top/index.php?id=20260003" target="_blank" rel="noopener">松间备-20260003号</a>
+  </div>
+</footer>
+
+<script>
+const root=document.documentElement,themeBtn=document.getElementById('themeToggle'),themeIcon=document.getElementById('themeIcon');
+const saved=localStorage.getItem('gh-theme'),prefersDark=window.matchMedia('(prefers-color-scheme: dark)').matches;
+const setTheme=t=>{root.setAttribute('data-theme',t);themeIcon.textContent=t==='dark'?'light_mode':'dark_mode';root.querySelector('meta[name="theme-color"]').setAttribute('content',t==='dark'?'#0a0a0a':'#F8FBF9');localStorage.setItem('gh-theme',t);};
+setTheme(saved||(prefersDark?'dark':'light'));
+themeBtn.addEventListener('click',()=>setTheme(root.getAttribute('data-theme')==='dark'?'light':'dark'));
+/* scroll: app bar elevation, progress bar, hero parallax */
+const appbar=document.getElementById('appbar'),progress=document.getElementById('progress');
+const onScroll=()=>{
+  appbar.classList.toggle('scrolled',window.scrollY>8);
+  const max=document.documentElement.scrollHeight-window.innerHeight;
+  progress.style.width=(max>0?window.scrollY/max*100:0)+'%';
+  root.style.setProperty('--hy',(window.scrollY*.12)+'px');
+};
+window.addEventListener('scroll',onScroll,{passive:true});onScroll();
+
+/* mobile nav */
+const nav=document.getElementById('nav'),menuBtn=document.getElementById('menuToggle');menuBtn.addEventListener('click',()=>nav.classList.toggle('open'));nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>nav.classList.remove('open')));
+
+/* splash */
+window.addEventListener('load',()=>setTimeout(()=>document.getElementById('splash').classList.add('hide'),700));
+
+/* reveal + count-up */
+function countUp(el){const to=+el.dataset.count,suf=el.dataset.suffix||'';let s=null;const dur=1200;const step=t=>{if(!s)s=t;const p=Math.min((t-s)/dur,1);el.textContent=Math.round(to*(1-Math.pow(1-p,3)))+suf;if(p<1)requestAnimationFrame(step);};requestAnimationFrame(step);}
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){
+  e.target.classList.add('in');
+  if(e.target.classList.contains('stats'))e.target.querySelectorAll('[data-count]').forEach(countUp);
+  io.unobserve(e.target);
+}}),{threshold:.12});
+/* 错位入场：同一父容器内按子元素顺序设置递增延迟，并让时长略有差异 */
+document.querySelectorAll('.reveal').forEach(el=>{
+  const siblings=[...el.parentElement.children].filter(c=>c.classList.contains('reveal'));
+  const idx=siblings.indexOf(el);
+  const delay=Math.min(idx*70,420);                 // 依次错开 70ms
+  const dur=520+((idx%3)*130);                      // 520 / 650 / 780ms 交替，速度不一
+  el.style.transitionDelay=delay+'ms';
+  el.style.transitionDuration=dur+'ms';
+  io.observe(el);
+});
+
+/* card cursor spotlight */
+document.querySelectorAll('.product').forEach(c=>c.addEventListener('pointermove',e=>{
+  const box=c.getBoundingClientRect();
+  c.style.setProperty('--mx',(e.clientX-box.left)+'px');c.style.setProperty('--my',(e.clientY-box.top)+'px');
+}));
+
+/* active nav section */
+const navLinks=[...document.querySelectorAll('.nav a')];
+const secObs=new IntersectionObserver(es=>es.forEach(e=>{
+  if(e.isIntersecting)navLinks.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+e.target.id));
+}),{rootMargin:'-64px 0px -55% 0px',threshold:0});
+document.querySelectorAll('main section[id]').forEach(s=>secObs.observe(s));
+</script>
+
+<!-- ORG_REPOS:START -->
+<script>window.ORG_REPOS = [{"full_name":"GooseHost/GooseHost","name":"GooseHost","description":"GooseHost静态网站托管，无需服务器，搭建在cloudflare全球网络上","language":"JavaScript","stargazers_count":7,"forks_count":1,"open_issues_count":0,"html_url":"https://github.com/GooseHost/GooseHost","homepage":"https://host.goose.cc.cd/","topics":["goosehost"],"fork":false,"archived":false,"size":6353,"created_at":"2026-07-22T10:35:36Z","updated_at":"2026-12-06T13:03:25Z","default_branch":"main"},{"full_name":"GooseHost/.github","name":".github","description":"","language":"","stargazers_count":0,"forks_count":0,"open_issues_count":0,"html_url":"https://github.com/GooseHost/.github","homepage":"","topics":[],"fork":false,"archived":false,"size":0,"created_at":"2026-12-06T13:04:57Z","updated_at":"2026-12-06T13:04:59Z","default_branch":"main"},{"full_name":"GooseHost/GooseHost-CLI","name":"GooseHost-CLI","description":"在终端快速管理站点","language":"Go","stargazers_count":0,"forks_count":0,"open_issues_count":0,"html_url":"https://github.com/GooseHost/GooseHost-CLI","homepage":"","topics":[],"fork":false,"archived":false,"size":21,"created_at":"2026-12-07T12:05:12Z","updated_at":"2026-12-07T12:12:43Z","default_branch":"main"}];</script>
+<!-- ORG_REPOS:END -->
+
+<!-- SITE_STATS:START -->
+<script>window.SITE_STATS = {"products":2,"repos":3,"stars":7,"languages":2,"updated":"2026-12-13T00:54:49.314Z"};</script>
+<!-- SITE_STATS:END -->
+<script>
+(function(){
+  var grid=document.getElementById('productGrid');
+  if(!grid) return;
+  var repos=Array.isArray(window.ORG_REPOS)?window.ORG_REPOS:[];
+  /* 已有手写展示的仓库不再重复添加 */
+  var handcrafted={ 'GooseHost/GooseHost':1, 'GooseHost/GooseHost-CLI':1 };
+  var extras=repos.filter(function(r){return !handcrafted[r.full_name] && !r.fork && r.name && r.name.charAt(0)!=='.';});
+  extras.sort(function(a,b){return (b.stargazers_count||0)-(a.stargazers_count||0);});
+  var esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
+  grid.insertAdjacentHTML('beforeend', extras.map(function(r){
+    var name=r.name||r.full_name.split('/')[1];
+    var lang=r.language||'';
+    var desc=r.description||'暂无描述';
+    return '<article class="product reveal">'+
+      '<div class="product-top"><div class="product-icon"><span class="ms">folder_open</span></div><h3>'+esc(name)+'</h3></div>'+
+      '<p>'+esc(desc)+'</p>'+
+      '<div class="product-tags">'+(lang?'<span class="tag">'+esc(lang)+'</span>':'')+
+        '<span class="tag"><span class="ms" style="font-size:14px">star</span>'+(r.stargazers_count||0)+'</span></div>'+
+      '<a href="'+esc(r.html_url)+'" target="_blank" rel="noopener" class="product-link">查看仓库 <span class="ms">arrow_forward</span></a>'+
+    '</article>';
+  }).join(''));
+
+  /* 统计数字由 Action 计算后写入 SITE_STATS，页面运行时不再请求 API */
+  var stat=document.getElementById('statProducts');
+  if(stat){
+    var stats=window.SITE_STATS||{};
+    var count=typeof stats.products==='number'?stats.products:grid.querySelectorAll('.product').length;
+    stat.setAttribute('data-count',count);
+  }
+})();
+</script>
+</body>
+</html>

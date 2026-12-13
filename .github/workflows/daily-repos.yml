@@ -1,0 +1,39 @@
+name: 每日同步仓库数据
+
+on:
+  schedule:
+    # 每天 UTC 00:00（北京时间 08:00）运行一次
+    - cron: '0 0 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 设置 Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: 拉取 GitHub 仓库并写入页面
+        run: node scripts/daily-repos.mjs
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: 提交变更
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email 'github-actions[bot]@users.noreply.github.com'
+          git add index.html works.html
+          if ! git diff --cached --quiet; then
+            git commit -m 'chore: 每日同步仓库数据'
+            git push
+          else
+            echo '数据无变化，跳过提交'
+          fi

@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#0a0a0a" />
+<title>作品集 — GooseHost</title>
+<meta name="description" content="GooseHost 与 Minecraftgoose 在 GitHub 上的全部开源作品。" />
+<link rel="icon" type="image/png" href="../icons/icon-128x128.png" />
+<link href="../fonts/local.css" rel="stylesheet" />
+<script src="https://cdn.bootcdn.net/ajax/libs/marked/15.0.12/marked.min.js"></script>
+<script src="https://cdn.bootcdn.net/ajax/libs/dompurify/3.2.4/purify.min.js"></script>
+<style>
+/* ===== MD3 tonal palette × GooseHost green (matches org site) ===== */
+:root{
+  --primary:#00693E;--on-primary:#fff;--primary-container:#B9F2D2;--on-primary-container:#00220F;
+  --secondary:#4B6156;--on-secondary:#fff;--secondary-container:#D3E5DA;--on-secondary-container:#354A3F;
+  --tertiary:#5A5B7A;--on-tertiary:#fff;--tertiary-container:#E0DFF5;--on-tertiary-container:#41415E;
+  --surface:#F8FBF9;--on-surface:#14251C;--on-surface-variant:#465A50;
+  --outline:#6B7E73;--outline-variant:#CAD8CF;
+  --surface-lowest:#fff;--surface-low:#F3F7F4;--surface-container:#EDF3EF;--surface-high:#E6EEE9;
+  --elev1:0 1px 2px rgba(0,0,0,.10),0 1px 3px 1px rgba(0,0,0,.06);
+  --elev2:0 2px 6px 2px rgba(0,0,0,.08),0 1px 2px rgba(0,0,0,.10);
+  --r-md:16px;--r-lg:24px;--r-xl:32px;--r-full:999px;--maxw:1180px;
+}
+[data-theme="dark"]{
+  --primary:#7BE3A6;--on-primary:#00391C;--primary-container:#005231;--on-primary-container:#A8EFC7;
+  --secondary:#B1C5B9;--on-secondary:#222F28;--secondary-container:#3A4B40;--on-secondary-container:#CDDCD2;
+  --tertiary:#C0C0DE;--on-tertiary:#2A2A45;--tertiary-container:#454562;--on-tertiary-container:#DEDEFA;
+  --surface:#0B100D;--on-surface:#E2EDE6;--on-surface-variant:#BCCBC1;
+  --outline:#8A9C90;--outline-variant:#3E4B42;
+  --surface-lowest:#080B09;--surface-low:#131A15;--surface-container:#19211B;--surface-high:#232D26;
+  --elev1:0 1px 2px rgba(0,0,0,.5),0 1px 3px 1px rgba(0,0,0,.4);
+  --elev2:0 2px 8px 2px rgba(0,0,0,.45),0 1px 2px rgba(0,0,0,.5);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:Roboto,"Microsoft YaHei",sans-serif;background:var(--surface);color:var(--on-surface);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+button,input,select{font-family:inherit}
+button{cursor:pointer}
+::selection{background:var(--primary-container);color:var(--on-primary-container)}
+.ms{font-family:"Material Symbols Outlined";font-weight:normal;font-style:normal;font-size:24px;line-height:1;letter-spacing:normal;display:inline-block;white-space:nowrap;direction:ltr;-webkit-font-feature-settings:"liga";font-feature-settings:"liga";vertical-align:middle}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 24px}
+
+/* progress */
+.progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:150;background:var(--primary);box-shadow:0 0 10px var(--primary);transition:width .08s linear}
+
+/* app bar */
+.appbar{position:sticky;top:0;z-index:100;height:64px;background:color-mix(in srgb,var(--surface) 86%,transparent);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid transparent;transition:border-color .2s,box-shadow .2s}
+.appbar.scrolled{border-bottom-color:var(--outline-variant);box-shadow:var(--elev1)}
+.appbar-inner{max-width:var(--maxw);margin:0 auto;padding:0 24px;height:100%;display:flex;align-items:center;gap:20px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:18px;letter-spacing:-.02em}
+.brand .wm{width:120px;height:30px;background-color:var(--primary);-webkit-mask:url('../logo.svg') center/contain no-repeat;mask:url('../logo.svg') center/contain no-repeat}
+.nav{display:flex;gap:4px;margin-left:12px}
+.nav a{padding:10px 14px;border-radius:var(--r-full);font-size:14px;font-weight:500;color:var(--on-surface-variant);transition:background .2s,color .2s}
+.nav a:hover,.nav a.active{background:color-mix(in srgb,var(--primary) 12%,transparent);color:var(--primary)}
+.appbar-actions{margin-left:auto;display:flex;align-items:center;gap:8px}
+.icon-btn{width:44px;height:44px;border-radius:50%;display:inline-grid;place-items:center;background:transparent;border:none;color:var(--on-surface-variant);transition:background .2s}
+.icon-btn:hover{background:color-mix(in srgb,var(--primary) 10%,transparent)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 20px;border-radius:var(--r-full);border:none;font-size:14px;font-weight:500;transition:background .2s,box-shadow .2s,transform .15s;white-space:nowrap}
+.btn:hover{box-shadow:var(--elev1)}.btn:active{transform:scale(.98)}
+.btn--filled{background:var(--primary);color:var(--on-primary)}
+.btn--tonal{background:var(--secondary-container);color:var(--on-secondary-container)}
+.btn--outlined{border:1px solid var(--outline);color:var(--primary);background:transparent}
+.btn .ms{font-size:19px}
+
+main{min-height:70vh;padding:48px 0 80px}
+.hero-head{text-align:center;margin-bottom:36px}
+.hero-head .kicker{color:var(--primary);font-weight:700;font-size:12px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+.hero-head h1{font-size:clamp(30px,4vw,46px);letter-spacing:-.035em;line-height:1.15;margin-bottom:12px}
+.hero-head p{color:var(--on-surface-variant);font-size:15px;line-height:1.7}
+.hero-head .counts{display:flex;justify-content:center;gap:28px;margin-top:22px;flex-wrap:wrap}
+.hero-head .counts span{font-size:13px;color:var(--on-surface-variant)}
+.hero-head .counts b{font-size:22px;color:var(--primary);margin-right:5px}
+
+/* toolbar */
+.toolbar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:28px}
+.search{flex:1;min-width:240px;display:flex;align-items:center;gap:10px;height:50px;padding:0 18px;border-radius:var(--r-full);background:var(--surface-low);border:1px solid var(--outline-variant);transition:border-color .2s}
+.search:focus-within{border-color:var(--primary)}
+.search .ms{color:var(--on-surface-variant)}
+.search input{flex:1;border:none;outline:none;background:transparent;color:var(--on-surface);font-size:14px}
+.search input::placeholder{color:var(--on-surface-variant);opacity:.8}
+select{height:50px;padding:0 36px 0 18px;border-radius:var(--r-full);background:var(--surface-low);border:1px solid var(--outline-variant);color:var(--on-surface);font-size:14px;outline:none;cursor:pointer}
+
+/* grid + cards */
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.card{background:var(--surface-lowest);border:1px solid var(--outline-variant);border-radius:var(--r-lg);padding:24px;display:flex;flex-direction:column;min-height:208px;position:relative;overflow:hidden;transition:translate .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s,border-color .25s;animation:cardIn .5s ease both}
+.card::before{content:"";position:absolute;inset:0;background:radial-gradient(300px circle at var(--mx,50%) var(--my,50%),color-mix(in srgb,var(--primary) 12%,transparent),transparent 60%);opacity:0;transition:opacity .3s;pointer-events:none}
+.card:hover::before{opacity:1}
+.card>*{position:relative;z-index:1}
+.card:hover{translate:0 -5px;box-shadow:var(--elev2);border-color:var(--primary)}
+@keyframes cardIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes cardInLeft{from{opacity:0;transform:translateX(-20px)}to{opacity:1;transform:none}}
+@keyframes cardInRight{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:none}}
+.card:nth-child(2n){animation-name:cardInLeft}
+.card:nth-child(3n){animation-name:cardInRight}
+.card-top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.owner-pill{height:24px;padding:0 10px;border-radius:var(--r-full);background:var(--primary-container);color:var(--on-primary-container);font-size:11px;font-weight:500;display:inline-flex;align-items:center}
+.card h3{font-size:17px;letter-spacing:-.01em;word-break:break-all;margin-bottom:8px}
+.card p{font-size:13px;line-height:1.65;color:var(--on-surface-variant);flex:1;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.card-meta{display:flex;align-items:center;gap:14px;margin-top:16px;font-size:12px;color:var(--on-surface-variant)}
+.card-meta span{display:inline-flex;align-items:center;gap:4px}
+.card-meta .ms{font-size:16px}
+.lang-dot{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:5px}
+
+.empty{text-align:center;padding:80px 20px;color:var(--on-surface-variant)}
+.empty .ms{font-size:48px;opacity:.5;display:block;margin-bottom:14px}
+
+/* detail */
+.detail-back{display:inline-flex;align-items:center;gap:6px;color:var(--primary);font-size:14px;font-weight:500;margin-bottom:26px}
+.detail-head{display:flex;align-items:flex-start;gap:18px;margin-bottom:24px;flex-wrap:wrap}
+.detail-icon{width:60px;height:60px;border-radius:var(--r-lg);display:grid;place-items:center;background:var(--primary-container);color:var(--on-primary-container);flex:none}
+.detail-icon .ms{font-size:30px}
+.detail-head h1{font-size:clamp(26px,3.4vw,38px);letter-spacing:-.03em;word-break:break-all}
+.detail-head .desc{color:var(--on-surface-variant);font-size:16px;line-height:1.7;margin-top:8px;max-width:760px}
+.detail-stats{display:flex;gap:28px;flex-wrap:wrap;margin:24px 0 28px;padding:22px 26px;background:var(--surface-low);border-radius:var(--r-lg);border:1px solid var(--outline-variant)}
+.detail-stats .ds{display:flex;flex-direction:column;gap:4px}
+.detail-stats .ds b{font-size:22px;letter-spacing:-.02em}
+.detail-stats .ds span{font-size:12px;color:var(--on-surface-variant)}
+.topic-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:28px}
+.topic{height:28px;padding:0 12px;border-radius:var(--r-full);background:var(--tertiary-container);color:var(--on-tertiary-container);font-size:12px;display:inline-flex;align-items:center}
+.detail-actions{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:36px}
+.section-title{font-size:18px;font-weight:700;margin:34px 0 16px;display:flex;align-items:center;gap:8px}
+.section-title .ms{color:var(--primary)}
+.readme{background:var(--surface-lowest);border:1px solid var(--outline-variant);border-radius:var(--r-lg);padding:28px 32px;line-height:1.8;font-size:14px;overflow:hidden}
+.readme h1,.readme h2,.readme h3{line-height:1.3;margin:22px 0 10px;letter-spacing:-.01em}
+.readme h1{font-size:24px}.readme h2{font-size:20px;border-bottom:1px solid var(--outline-variant);padding-bottom:8px}.readme h3{font-size:16px}
+.readme p{margin:10px 0;color:var(--on-surface-variant)}
+.readme ul,.readme ol{margin:10px 0 10px 22px;color:var(--on-surface-variant)}
+.readme li{margin:4px 0}
+.readme code{font-family:"Roboto Mono",monospace;background:var(--surface-high);padding:2px 6px;border-radius:5px;font-size:12px;color:var(--primary)}
+.readme pre{background:var(--surface-low);border-radius:12px;padding:16px;overflow:auto;margin:14px 0}
+.readme pre code{background:none;padding:0;color:var(--on-surface)}
+.readme a{color:var(--primary);text-decoration:underline}
+.readme img{max-width:100%;border-radius:8px}
+.readme blockquote{border-left:3px solid var(--primary);padding-left:14px;color:var(--on-surface-variant);margin:12px 0}
+.readme hr{border:none;border-top:1px solid var(--outline-variant);margin:22px 0}
+.readme table{width:100%;border-collapse:collapse;margin:16px 0;font-size:13px;display:block;overflow-x:auto}
+.readme th,.readme td{border:1px solid var(--outline-variant);padding:8px 12px;text-align:left}
+.readme th{background:var(--surface-high);font-weight:700}
+.readme tr:nth-child(even){background:color-mix(in srgb,var(--surface-high) 40%,transparent)}
+.readme-loading{color:var(--on-surface-variant);display:flex;align-items:center;gap:10px;font-size:14px}
+.spin{animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* fade for route transitions */
+.route{animation:routeIn .35s ease both}
+@keyframes routeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+footer{background:var(--surface-low);padding:40px 0;text-align:center;font-size:13px;color:var(--on-surface-variant);line-height:2}
+footer a{color:var(--primary)}
+
+@media(max-width:960px){.grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:640px){
+  .grid{grid-template-columns:1fr}
+  .nav{display:none;position:absolute;top:64px;left:0;right:0;background:var(--surface-low);flex-direction:column;align-items:stretch;margin:0;padding:12px 24px 20px;box-shadow:var(--elev2)}
+  .nav.open{display:flex}.nav a{padding:14px}
+  main{padding:32px 0 60px}
+  .readme{padding:20px}
+}
+</style>
+</head>
+<body>
+
+<div class="progress" id="progress"></div>
+<header class="appbar" id="appbar">
+  <div class="appbar-inner">
+    <a class="brand" href="../index.html"><span class="wm"></span>作品集</a>
+    <nav class="nav" id="nav">
+      <a href="#/" class="active">全部作品</a>
+      <a href="../index.html">组织官网</a>
+      <a href="https://github.com/GooseHost/" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+    <div class="appbar-actions">
+      <button class="icon-btn" id="themeToggle" aria-label="切换主题"><span class="ms" id="themeIcon">dark_mode</span></button>
+    </div>
+  </div>
+</header>
+
+<main id="app" class="wrap"></main>
+
+<footer><div class="wrap">© 2026 GooseHost · 探索web的边界</div></footer>
+
+<!-- USER_REPOS:START -->
+<script>window.USER_REPOS = [{"full_name":"GooseHost/GooseHost","name":"GooseHost","description":"GooseHost静态网站托管，无需服务器，搭建在cloudflare全球网络上","language":"JavaScript","stargazers_count":7,"forks_count":1,"open_issues_count":0,"html_url":"https://github.com/GooseHost/GooseHost","homepage":"https://host.goose.cc.cd/","topics":["goosehost"],"fork":false,"archived":false,"size":8557,"created_at":"2026-07-22T10:35:36Z","updated_at":"2026-12-06T13:03:25Z","default_branch":"main","readme":"\u003cp align=\"center\">\n  \u003ca href=\"https://host.goose.cc.cd\">\u003cimg src=\"front/logo.svg\" alt=\"GooseHost Logo\" width=\"auto\">\u003c/a>\n\u003c/p>\n\n\u003cp align=\"center\">\n  \u003ca href=\"https://github.com/Minecraftgoose/GooseHost/stargazers\">\u003cimg src=\"https://img.shields.io/github/stars/Minecraftgoose/GooseHost?style=for-the-badge&color=%2302ff8e&label=Stars\" alt=\"Stars\">\u003c/a>\n  \u003ca href=\"https://github.com/Minecraftgoose/GooseHost/network/members\">\u003cimg src=\"https://img.shields.io/github/forks/Minecraftgoose/GooseHost?style=for-the-badge&color=%2300cc6a&label=Forks\" alt=\"Forks\">\u003c/a>\n  \u003ca href=\"https://github.com/Minecraftgoose/GooseHost/issues\">\u003cimg src=\"https://img.shields.io/github/issues/Minecraftgoose/GooseHost?style=for-the-badge&color=%23ff6b6b&label=Issues\" alt=\"Issues\">\u003c/a>\n  \u003ca href=\"https://host.goose.cc.cd\">\u003cimg src=\"https://img.shields.io/badge/Live-host.goose.cc.cd-%2302ff8e?style=for-the-badge&logo=cloudflare&logoColor=white\" alt=\"Live\">\u003c/a>\n  \u003ca href=\"https://github.com/Minecraftgoose/GooseHost/commits\">\u003cimg src=\"https://img.shields.io/github/last-commit/Minecraftgoose/GooseHost?style=for-the-badge&color=%234a90d9&label=Last%20Commit\" alt=\"Last Commit\">\u003c/a>\n  \u003ca href=\"https://github.com/Minecraftgoose/GooseHost/blob/main/LICENSE\">\u003cimg src=\"https://img.shields.io/badge/License-MIT-green?style=for-the-badge\" alt=\"License\">\u003c/a>\n\u003c/p>\n\n\u003cp align=\"center\">\n  \u003ca href=\"https://page.goose.cc.cd\">\u003cimg src=\"https://img.shields.io/badge/API-page.goose.cc.cd-%2302ff8e?style=flat-square&logo=cloudflare&logoColor=white\" alt=\"API\">\u003c/a>\n  \u003ca href=\"https://host.goose.cc.cd\">\u003cimg src=\"https://img.shields.io/badge/Status-Active-%2302ff8e?style=flat-square\" alt=\"Status\">\u003c/a>\n  \u003ca href=\"https://workers.cloudflare.com\">\u003cimg src=\"https://img.shields.io/badge/Powered%20by-Cloudflare%20Workers-%23f38020?style=flat-square&logo=cloudflare&logoColor=white\" alt=\"Cloudflare Workers\">\u003c/a>\n  \u003ca href=\"https://pages.cloudflare.com\">\u003cimg src=\"https://img.shields.io/badge/Frontend-Cloudflare%20Pages-%23f38020?style=flat-square&logo=cloudflare&logoColor=white\" alt=\"Cloudflare Pages\">\u003c/a>\n  \u003ca href=\"https://supabase.com\">\u003cimg src=\"https://img.shields.io/badge/Storage-Supabase-%233ecf8e?style=flat-square&logo=supabase&logoColor=white\" alt=\"Supabase\">\u003c/a>\n\u003c/p>\n\n\u003cp align=\"center\">\n  \u003cb>免费静态网站托管平台 &middot; 无需服务器 &middot; 无需命令行 &middot; 一键部署到全球 CDN\u003c/b>\u003cbr>\n  \u003csub>由 \u003ca href=\"https://github.com/Minecraftgoose\">Minecraft_goose\u003c/a> 开发 &middot; GooseHost 旗下产品\u003c/sub>\n\u003c/p>\n\n---\n\n### 关于GooseHost\n\n**GooseHost** 的诞生源于--现在的部署网站都太重量级了，而大家有的时候只是为了让别人看一个HTML网页\n\n而有些人be like ：哎，你看我做的网页`https://localhost:8080`!\n\n\u003cp>\u003cimg src=\"https://tse1.explicit.bing.net/th/id/OIP.fDLRpe7hxXGkp0Gk-8cVLAHaII?r=0&rs=1&pid=ImgDetMain&o=7&rm=3\" alt=\"GooseHost Logo\" width=\"100\">\u003c/a>\u003c/p>\n\nsomebody get html belike ：我靠咋打开啊，这啥啊？\n\n- GitHubpages：你敢来我就敢部署\n- cloudflare：笑而不语\n- netlify：我高兴给你墙两天\n- vercel：哦，你滴邮箱有问题\n- surge：你把电脑打开再给我下载个Node.js。。。\n\n所以GooseHost 就是为了给那些拿着一个HTML着急变成URL的friends用的\n\n> 不过最近也推出了上传zip的beta功能\n\n### 架构\nGooseHost是搭建在cloudflare和SUPABASE上的\n\ncloudflare负责前端和worker调用\n\nSUPABASE负责用户认证和储存（有1GB空间）（其实cloudflareR2更好）\n\n\n### 联系\n\n点击链接加入群聊【GooseHost】：https://qm.qq.com/q/PBzrpi8Zyi\n\n### 项目结构\n\n懒了\n\n### 快速开始\n\n请阅读[使用手册](https://host.goose.cc.cd/docs/)\n> 不是这玩意啥子都会吧\n\n### 自托管GooseHost\n\n请阅读[维基文档](https://github.com/Minecraftgoose/GooseHost/wiki/GooseHost-%E8%87%AA%E6%89%98%E7%AE%A1%E6%96%87%E6%A1%A3)\n\n### 文档页\n- [API文档](https://host.goose.cc.cd/api-docs/)\n- [更新日志](https://host.goose.cc.cd/changelog/)\n- [用户协议](https://host.goose.cc.cd/docs/?doc=terms)\n- [CLI文档](https://page.goose.cc.cd/md/cli/)\n\n### 许可\n\nApache 2.0 License\n"},{"full_name":"GooseHost/.github","name":".github","description":"","language":"HTML","stargazers_count":0,"forks_count":0,"open_issues_count":0,"html_url":"https://github.com/GooseHost/.github","homepage":"","topics":[],"fork":false,"archived":false,"size":352,"created_at":"2026-12-06T13:04:57Z","updated_at":"2026-12-13T01:10:34Z","default_branch":"main","readme":""},{"full_name":"GooseHost/GooseHost-CLI","name":"GooseHost-CLI","description":"在终端快速管理站点","language":"Go","stargazers_count":0,"forks_count":0,"open_issues_count":0,"html_url":"https://github.com/GooseHost/GooseHost-CLI","homepage":"","topics":[],"fork":false,"archived":false,"size":21,"created_at":"2026-12-07T12:05:12Z","updated_at":"2026-12-07T12:12:43Z","default_branch":"main","readme":""},{"full_name":"GooseHost/wxdl","name":"wxdl","description":"","language":"Go","stargazers_count":0,"forks_count":0,"open_issues_count":0,"html_url":"https://github.com/GooseHost/wxdl","homepage":"","topics":[],"fork":false,"archived":false,"size":48,"created_at":"2026-12-20T04:17:18Z","updated_at":"2026-12-20T04:22:29Z","default_branch":"main","readme":"# wxdl —— 微信视频号下载工具\n\n单文件程序，支持Linux和Windows7及以上系统\n\n## 用法\n\n**交互式界面**，按提示登录、然后输入链接下载：\n\n```bash\n> welcome wxdl please login\n> copy 'hy_user' here :\n> copy 'hy_token' here :\n> login successfully\n> you can download video now\n> Enter the video URL :\n> where do you want to download? (Default is out) :\n> downloading... /-\\|  1.2 MiB / 3.4 MiB\n> download successfully !\n> here is your video : /abs/path/out/XXXXXXXXXX/video.mp4\n> enter q to exit wxdl\n```\n\n\n```bash\n# 下载一条（短链、预览页链接、裸短码、带链接的一段分享文字都行）\nwxdl \"https://weixin.qq.com/sph/XXXXXXXXXX\"\nwxdl get \"XXXXXXXXXX\" --out out --max-mb 300\n\n# 只拿公开元数据和封面，不需要登录\nwxdl \"https://weixin.qq.com/sph/XXXXXXXXXX\" --meta-only\n\n# 登录元宝网页端\nwxdl login --cookie 'hy_user=...; hy_token=...'\n# 或者从标准输入粘贴，避免 Cookie 进入 shell 历史\nwxdl login\nwxdl auth-check\n\n# 串行限速批量，中断后重跑同一条命令自动接续\nwxdl batch links.txt --out out\n```\n\n`links.txt` 每行一个链接或短码，空行和 `#` 开头的行跳过。\n\n下载好的视频在 `\u003c输出目录>/\u003c短码>/` 下，只有三样：\n\n| 文件 | 说明 |\n| --- | --- |\n| `meta.json` | 文案、作者、发布时间、互动数、时长、分辨率、编码、样本信息 |\n| `cover.jpg` | 封面 |\n| `video.mp4` | 视频 |\n\n## 参数\n\n下载 / 批量通用：\n\n| 参数 | 说明 | 默认 |\n| --- | --- | --- |\n| `--out 目录` | 输出根目录 | `./out` |\n| `--cookie-file 路径` | 登录态文件 | `\u003c状态目录>/yuanbao.cookie` |\n| `--meta-only` | 只取公开元数据和封面，不要求登录态 | 关 |\n| `--max-mb N` | 单个文件大小上限（MiB） | 200 |\n\n批量附加：`--min-gap N` / `--max-gap N`（每条随机等待，默认 5～10 秒）、`--per-min N`（每分钟最多开始几条，默认 6）、`--min-free-mb N`（磁盘最低可用空间 MiB，默认 300）、`--` 后面的参数透传给每条下载。\n\n## 退出码\n\n| 码 | 含义 |\n| --- | --- |\n| 0 | 成功 |\n| 1 | 输入、网络或文件错误 |\n| 2 | 没有配置登录态（只存了 `meta.json` 和 `cover.jpg`） |\n| 3 | 登录态失效，需要重新导入 Cookie |\n| 4 | 链接有效但拿不到视频（已删除、仅图文、对方限制等） |\n| 5 | 批量模式磁盘空间不足 |\n\n## 登录元宝\n\n本来想写一个傻瓜式控制台命令的，但是`hy_token`被保护了，控制台拿不到，得手动找了。\n\n打开https://yuanbao.tencent.com/，并按下`F12`开发者工具\n\n\u003cimg width=\"733\" height=\"481\" alt=\"图片\" src=\"https://github.com/user-attachments/assets/2a17d4e5-90a9-45bd-8ba0-c5b32b260215\" />\n\n选择应用程序\n\n\u003cimg width=\"507\" height=\"732\" alt=\"图片\" src=\"https://github.com/user-attachments/assets/ad9fe468-3061-4438-8300-c4530d2f88e1\" />\n\n在左侧找到Cookie并打开\n\n\u003cimg width=\"570\" height=\"557\" alt=\"图片\" src=\"https://github.com/user-attachments/assets/0222f4ab-2c3e-42c8-bd45-ee2e6a3818ab\" />\n\n这里就可以找到`hy_user`和`hy_token`了，直接复制即可，不用解码\n"},{"full_name":"Minecraftgoose/A-Blur","name":"A-Blur","description":"A blur window with Qt6","language":"Python","stargazers_count":0,"forks_count":0,"open_issues_count":0,"html_url":"https://github.com/Minecraftgoose/A-Blur","homepage":"","topics":[],"fork":true,"archived":false,"size":28,"created_at":"2026-08-13T15:39:26Z","updated_at":"2026-08-23T03:06:22Z","default_branch":"main","readme":"# \u003cdiv align=\"center\">一块模糊\u003c/div>\n\n\u003cimg width=\"1574\" height=\"584\" alt=\"A Blur-zip\" src=\"https://github.com/user-attachments/assets/daf0a6db-5256-44e5-bd62-f51b0609f1a4\" />\n\n\u003cdiv align=\"center\">一个窗口，使屏幕上的部分内容模糊\u003c/div>\n\n## 特点\n1. ✨ 实时模糊窗口后方的内容\n2. ✨ 自由拉伸和最大化\n3. ✨ 自定义或隐藏窗口标题\n4. ✨ 隐藏窗口控制按钮\n5. ✨ 始终置顶在最上层\n6. ✨ 调整玻璃颜色\n7. ✨ 玻璃玩丢了轻松寻找\n8. ✨ 按住`F9`操控玻璃后方内容\n\n## 使用方法\n\n前往 [Release](https://github.com/SRInternet/A-Blur/releases) 页面找到最新发行版，下载`A-Blur-Setup.exe`\n\n> [!NOTE]\n> \n> 本项目仅适用于 Windows 10 以及其以上系统版本。如果要在 Linux 或 MacOS 中运行，请**使用源代码**\n\n## 使用源代码\n1. 安装所有所需依赖\n```bash\npip install -r requirements.txt\n```\n\n2. 运行源代码。在终端中输入以下命令\n\n```bash\npython \"blur.py\"\n```\n"},{"full_name":"Minecraftgoose/calculator1.0.7","name":"calculator1.0.7","description":"","language":"HTML","stargazers_count":0,"forks_count":0,"open_issues_count":0,"html_url":"https://github.com/Minecraftgoose/calculator1.0.7","homepage":"","topics":[],"fork":false,"archived":false,"size":497,"created_at":"2026-02-23T06:30:01Z","updated_at":"2026-02-23T13:25:02Z","default_branch":"main","readme":""},{"full_name":"Minecraftgoose/DeepSeek-PLUS","name":"DeepSeek-PLUS","description":"为网页版DeepSeek添加沙箱，支持read / write / edit / ls / cd / grep / glob / python / bash等工具","language":"JavaScript","stargazers_count":2,"forks_count":0,"open_issues_count":1,"html_url":"https://github.com/Minecraftgoose/DeepSeek-PLUS","homepage":"","topics":["deepseek","deepseek-ai","deepseek-chat"],"fork":false,"archived":false,"size":93,"created_at":"2026-08-27T13:07:40Z","updated_at":"2026-08-30T06:46:14Z","default_branch":"main","readme":"\u003cp align=\"center\">\u003cimg src=\"logo.svg\" alt=\"Logo\" width=\"800\">\u003c/a>\u003c/p>\n\n# DeepSeek-PLUS 扩展\n### 在浏览器中赋予 `DeepSeek` 沙箱和执行任务的能力\n\n![](https://inews.gtimg.com/om_bt/O3Qu13ermZa2wZngp6VPAJtXbAKhpxrjpQF_5fCpDQQD0AA/641)\n\n这次是真的压力一只蓝色大肥鱼嘞\n\n通过注入指令来完成任务\n\n模型输出\u003c>标签解析\n\n#### 执行Python：\n![](https://github.com/user-attachments/assets/3d187f36-48c3-4de5-b47b-027a91809a1d)\n![](https://github.com/user-attachments/assets/f813cac6-e104-4683-8af7-7e72783e1fea)\n\n#### 执行bash\n\n\u003cimg width=\"623\" height=\"457\" alt=\"image\" src=\"https://github.com/user-attachments/assets/eae89523-ec02-4199-b58a-42678a2bb9fa\" />\n\n#### 执行 tree\n\n\u003cimg width=\"624\" height=\"280\" alt=\"image\" src=\"https://github.com/user-attachments/assets/cfccbb93-5fe5-4098-b2dc-c4bb801165be\" />\n\n#### mkdir\n\n\u003cimg width=\"621\" height=\"178\" alt=\"image\" src=\"https://github.com/user-attachments/assets/b4583b0f-1614-4948-a532-dcb5e8416221\" />\n\n#### read and write\n\n\u003cimg width=\"627\" height=\"419\" alt=\"image\" src=\"https://github.com/user-attachments/assets/23cb49a8-929e-4067-a6b0-1af37a86c7cc\" />\n\n#### grep\n\n\u003cimg width=\"623\" height=\"235\" alt=\"image\" src=\"https://github.com/user-attachments/assets/f0d87bca-a6ba-4c5c-abca-1255f43c9183\" />\n\n#### 触发download\n\n\u003cimg width=\"630\" height=\"463\" alt=\"image\" src=\"https://github.com/user-attachments/assets/86932856-f470-4339-8bf7-9ec850b7e608\" />\n\n\n\n由于灵感发生于2026/8/27 ，距离开学仅4天，实在无法达到满意效果（一堆bug）\n\n（哪位大佬愿意指点指点鹅某感激不尽o(^▽^)o）\n"},{"full_name":"Minecraftgoose/diary1.3.0","name":"diary1.3.0","description":"","language":"JavaScript","stargazers_count":0,"forks_count":0,"open_issues_count":0,"html_url":"https://github.com/Minecraftgoose/diary1.3.0","homepage":"","topics":[],"fork":false,"archived":false,"size":1655,"created_at":"2026-01-22T07:15:44Z","updated_at":"2026-01-22T11:53:26Z","default_branch":"main","readme":""},{"full_name":"Minecraftgoose/freewebweb","name":"freewebweb","description":"","language":"HTML","stargazers_count":0,"forks_count":0,"open_issues_count":0,"html_url":"https://github.com/Minecraftgoose/freewebweb","homepage":"","topics":[],"fork":false,"archived":false,"size":25,"created_at":"2026-10-02T15:44:56Z","updated_at":"2026-10-02T15:48:02Z","default_branch":"main","readme":"freewebweb的源代码\n\n不过不太干净\n\n被 [@ynlp](https://github.com/ynlp0624) 入侵过\n"},{"full_name":"Minecraftgoose/goose-video","name":"goose-video","description":"不想发布的小鹅录屏","language":"Python","stargazers_count":0,"forks_count":0,"open_issues_count":0,"html_url":"https://github.com/Minecraftgoose/goose-video","homepage":"","topics":[],"fork":false,"archived":false,"size":126,"created_at":"2026-10-03T01:55:23Z","updated_at":"2026-10-03T01:56:08Z","default_branch":"main","readme":""},{"full_name":"Minecraftgoose/gooseai","name":"gooseai","description":"GOOSEAI的源代码","language":"HTML","stargazers_count":0,"forks_count":0,"open_issues_count":0,"html_url":"https://github.com/Minecraftgoose/gooseai","homepage":"","topics":[],"fork":false,"archived":false,"size":128,"created_at":"2026-10-02T15:49:04Z","updated_at":"2026-10-02T15:53:14Z","default_branch":"main","readme":"# gooseai\nGOOSEAI的源代码\n"},{"full_name":"Minecraftgoose/gooseblog","name":"gooseblog","description":"","language":"JavaScript","stargazers_count":0,"forks_count":0,"open_issues_count":0,"html_url":"https://github.com/Minecraftgoose/gooseblog","homepage":"","topics":[],"fork":false,"archived":false,"size":12708,"created_at":"2026-09-23T12:15:49Z","updated_at":"2026-11-08T01:41:54Z","default_branch":"main","readme":"# GooseBlog\n"},{"full_name":"Minecraftgoose/goosehost-archive","name":"goosehost-archive","description":"GooseHost存档仓库","language":"JavaScript","stargazers_count":0,"forks_count":0,"open_issues_count":2,"html_url":"https://github.com/Minecraftgoose/goosehost-archive","homepage":"","topics":[],"fork":false,"archived":false,"size":3031,"created_at":"2026-09-12T02:32:50Z","updated_at":"2026-09-12T02:39:10Z","default_branch":"main","readme":""},{"full_name":"Minecraftgoose/GooseHost-to-cloudflare","name":"GooseHost-to-cloudflare","description":"本仓库用于将GooseHost后端源码上传至cloudflare","language":"JavaScript","stargazers_count":1,"forks_count":1,"open_issues_count":0,"html_url":"https://github.com/Minecraftgoose/GooseHost-to-cloudflare","homepage":"","topics":["goosehost"],"fork":false,"archived":false,"size":8664,"created_at":"2026-08-22T02:09:55Z","updated_at":"2026-11-08T01:57:31Z","default_branch":"main","readme":""},{"full_name":"Minecraftgoose/GooseHyperGlassCDN","name":"GooseHyperGlassCDN","description":"在网页上使用液态玻璃，CDN引入，任何人都能用","language":"TypeScript","stargazers_count":69,"forks_count":4,"open_issues_count":2,"html_url":"https://github.com/Minecraftgoose/GooseHyperGlassCDN","homepage":"https://glass.goose.cc.cd/","topics":["glsl","glsl-shader","glsl-shaders","webgl","webgl2"],"fork":false,"archived":false,"size":1356,"created_at":"2026-07-22T02:25:38Z","updated_at":"2026-12-17T03:39:35Z","default_branch":"main","readme":""},{"full_name":"Minecraftgoose/GooseRSS","name":"GooseRSS","description":"","language":"Python","stargazers_count":0,"forks_count":0,"open_issues_count":0,"html_url":"https://github.com/Minecraftgoose/GooseRSS","homepage":"","topics":[],"fork":false,"archived":false,"size":1908,"created_at":"2026-10-20T15:27:22Z","updated_at":"2026-10-22T14:20:24Z","default_branch":"main","readme":""},{"full_name":"Minecraftgoose/Goose_Manager","name":"Goose_Manager","description":"一个可以代替Windows资源管理器的软件","language":"JavaScript","stargazers_count":3,"forks_count":0,"open_issues_count":1,"html_url":"https://github.com/Minecraftgoose/Goose_Manager","homepage":"","topics":[],"fork":false,"archived":false,"size":8884,"created_at":"2026-03-07T15:21:21Z","updated_at":"2026-07-25T02:06:56Z","default_branch":"main","readme":""},{"full_name":"Minecraftgoose/homework-manager","name":"homework-manager","description":"","language":"HTML","stargazers_count":0,"forks_count":0,"open_issues_count":0,"html_url":"https://github.com/Minecraftgoose/homework-manager","homepage":"","topics":[],"fork":true,"archived":false,"size":1719,"created_at":"2026-09-13T06:55:20Z","updated_at":"2026-09-26T02:07:28Z","default_branch":"main","readme":""},{"full_name":"Minecraftgoose/jiami","name":"jiami","description":"","language":"HTML","stargazers_count":1,"forks_count":0,"open_issues_count":1,"html_url":"https://github.com/Minecraftgoose/jiami","homepage":"","topics":[],"fork":false,"archived":false,"size":318,"created_at":"2026-01-27T09:54:30Z","updated_at":"2026-07-09T06:44:56Z","default_branch":"main","readme":""},{"full_name":"Minecraftgoose/kimi-pet","name":"kimi-pet","description":"复刻Kimi小圆球，作为桌宠","language":"C","stargazers_count":2,"forks_count":0,"open_issues_count":0,"html_url":"https://github.com/Minecraftgoose/kimi-pet","homepage":"","topics":["kimi","kimi-ai"],"fork":false,"archived":false,"size":745,"created_at":"2026-10-07T09:59:05Z","updated_at":"2026-12-06T12:48:50Z","default_branch":"main","readme":""},{"full_name":"Minecraftgoose/kimihub-pc","name":"kimihub-pc","description":"pc网页版kimi发现页","language":"JavaScript","stargazers_count":1,"forks_count":0,"open_issues_count":0,"html_url":"https://github.com/Minecraftgoose/kimihub-pc","homepage":"","topics":[],"fork":false,"archived":false,"size":557,"created_at":"2026-10-02T10:18:07Z","updated_at":"2026-10-24T11:38:19Z","default_branch":"main","readme":""},{"full_name":"Minecraftgoose/liquid-newtab","name":"liquid-newtab","description":"使用WebGl2实现的极简液态玻璃新标签页","language":"JavaScript","stargazers_count":6,"forks_count":0,"open_issues_count":0,"html_url":"https://github.com/Minecraftgoose/liquid-newtab","homepage":"","topics":[],"fork":false,"archived":false,"size":176,"created_at":"2026-08-01T08:57:57Z","updated_at":"2026-11-08T16:30:03Z","default_branch":"main","readme":""},{"full_name":"Minecraftgoose/liuti","name":"liuti","description":"","language":"HTML","stargazers_count":1,"forks_count":0,"open_issues_count":0,"html_url":"https://github.com/Minecraftgoose/liuti","homepage":"","topics":[],"fork":false,"archived":false,"size":895,"created_at":"2026-02-22T06:30:54Z","updated_at":"2026-05-03T18:49:24Z","default_branch":"main","readme":""},{"full_name":"Minecraftgoose/macos-web","name":"macos-web","description":"一个用纯前端技术复刻 macOS 桌面体验的网页版操作系统。","language":"HTML","stargazers_count":3,"forks_count":1,"open_issues_count":0,"html_url":"https://github.com/Minecraftgoose/macos-web","homepage":"https://macos.goose.cc.cd","topics":["macos","webapp"],"fork":false,"archived":false,"size":36216,"created_at":"2026-08-08T15:03:55Z","updated_at":"2026-12-14T08:17:17Z","default_branch":"main","readme":""},{"full_name":"Minecraftgoose/mc3d","name":"mc3d","description":"","language":"HTML","stargazers_count":1,"forks_count":0,"open_issues_count":0,"html_url":"https://github.com/Minecraftgoose/mc3d","homepage":"","topics":[],"fork":false,"archived":false,"size":14115,"created_at":"2026-10-29T13:37:57Z","updated_at":"2026-10-31T02:51:55Z","default_branch":"main","readme":""},{"full_name":"Minecraftgoose/McIconDesktop","name":"McIconDesktop","description":"让Minecraft图标在桌面上乱跑","language":"Python","stargazers_count":0,"forks_count":0,"open_issues_count":0,"html_url":"https://github.com/Minecraftgoose/McIconDesktop","homepage":"","topics":[],"fork":false,"archived":false,"size":35,"created_at":"2026-07-26T13:02:56Z","updated_at":"2026-10-03T01:27:56Z","default_branch":"main","readme":""},{"full_name":"Minecraftgoose/Minecraftgoose","name":"Minecraftgoose","description":"","language":"","stargazers_count":1,"forks_count":0,"open_issues_count":1,"html_url":"https://github.com/Minecraftgoose/Minecraftgoose","homepage":"","topics":[],"fork":false,"archived":false,"size":1848,"created_at":"2026-07-28T10:01:36Z","updated_at":"2026-11-12T06:36:18Z","default_branch":"main","readme":""},{"full_name":"Minecraftgoose/minecraftgoose.github.io","name":"minecraftgoose.github.io","description":"","language":"HTML","stargazers_count":0,"forks_count":0,"open_issues_count":0,"html_url":"https://github.com/Minecraftgoose/minecraftgoose.github.io","homepage":"","topics":[],"fork":false,"archived":false,"size":2985,"created_at":"2026-10-11T15:49:33Z","updated_at":"2026-11-12T11:34:48Z","default_branch":"main","readme":""},{"full_name":"Minecraftgoose/NyouOS-open","name":"NyouOS-open","description":"","language":"JavaScript","stargazers_count":1,"forks_count":0,"open_issues_count":2,"html_url":"https://github.com/Minecraftgoose/NyouOS-open","homepage":"https://minecraftgoose.github.io/NyouOS-open/","topics":[],"fork":false,"archived":false,"size":8710,"created_at":"2026-08-21T14:30:23Z","updated_at":"2026-10-26T15:43:29Z","default_branch":"main","readme":""},{"full_name":"Minecraftgoose/planewar1.0.1","name":"planewar1.0.1","description":"","language":"HTML","stargazers_count":0,"forks_count":0,"open_issues_count":0,"html_url":"https://github.com/Minecraftgoose/planewar1.0.1","homepage":"","topics":[],"fork":false,"archived":false,"size":425,"created_at":"2026-01-30T13:08:35Z","updated_at":"2026-01-30T13:19:20Z","default_branch":"main","readme":""},{"full_name":"Minecraftgoose/Qisland","name":"Qisland","description":"QQ弹的Windows灵动岛","language":"C","stargazers_count":0,"forks_count":0,"open_issues_count":0,"html_url":"https://github.com/Minecraftgoose/Qisland","homepage":"","topics":[],"fork":false,"archived":false,"size":33075,"created_at":"2026-11-03T13:25:07Z","updated_at":"2026-11-21T16:09:50Z","default_branch":"main","readme":""},{"full_name":"Minecraftgoose/rain1.0.0","name":"rain1.0.0","description":"","language":"HTML","stargazers_count":0,"forks_count":0,"open_issues_count":0,"html_url":"https://github.com/Minecraftgoose/rain1.0.0","homepage":"","topics":[],"fork":false,"archived":false,"size":97,"created_at":"2026-01-15T10:24:57Z","updated_at":"2026-01-15T10:25:26Z","default_branch":"main","readme":""},{"full_name":"Minecraftgoose/SmartEdu-Downloader","name":"SmartEdu-Downloader","description":"国家中小学智慧教育平台教材下载器","language":"Python","stargazers_count":1,"forks_count":0,"open_issues_count":0,"html_url":"https://github.com/Minecraftgoose/SmartEdu-Downloader","homepage":"","topics":[],"fork":false,"archived":false,"size":45,"created_at":"2026-08-26T05:36:09Z","updated_at":"2026-10-26T15:43:31Z","default_branch":"main","readme":""},{"full_name":"Minecraftgoose/status","name":"status","description":"📈 Uptime monitor and status page for Minecraft_goose, powered by @upptime","language":"Markdown","stargazers_count":0,"forks_count":0,"open_issues_count":3,"html_url":"https://github.com/Minecraftgoose/status","homepage":"https://Minecraftgoose.github.io/status","topics":["status-page","upptime","uptime-monitor"],"fork":false,"archived":false,"size":4222,"created_at":"2026-10-24T14:40:54Z","updated_at":"2026-11-12T05:38:11Z","default_branch":"master","readme":""},{"full_name":"Minecraftgoose/tchMaterial-parser-for-Windows7","name":"tchMaterial-parser-for-Windows7","description":"国家中小学智慧教育平台 电子课本下载工具，帮助您从智慧教育平台中获取电子课本的 PDF 文件网址并进行下载，让您更方便地获取课本内容。","language":"Python","stargazers_count":3,"forks_count":0,"open_issues_count":0,"html_url":"https://github.com/Minecraftgoose/tchMaterial-parser-for-Windows7","homepage":"","topics":["python"],"fork":true,"archived":false,"size":30328,"created_at":"2026-09-24T08:50:37Z","updated_at":"2026-12-17T02:18:48Z","default_branch":"main","readme":""},{"full_name":"Minecraftgoose/war1.0.3","name":"war1.0.3","description":"","language":"JavaScript","stargazers_count":0,"forks_count":0,"open_issues_count":0,"html_url":"https://github.com/Minecraftgoose/war1.0.3","homepage":"","topics":[],"fork":false,"archived":false,"size":123,"created_at":"2026-01-14T09:04:56Z","updated_at":"2026-07-08T08:30:10Z","default_branch":"main","readme":""},{"full_name":"Minecraftgoose/win12","name":"win12","description":"Win12 Online","language":"JavaScript","stargazers_count":0,"forks_count":0,"open_issues_count":0,"html_url":"https://github.com/Minecraftgoose/win12","homepage":"https://win12-online.github.io/win12/boot.html","topics":[],"fork":true,"archived":false,"size":19735,"created_at":"2026-09-26T02:46:12Z","updated_at":"2026-10-02T09:28:03Z","default_branch":"main","readme":""},{"full_name":"Minecraftgoose/wuziqi2.5.4","name":"wuziqi2.5.4","description":"","language":"JavaScript","stargazers_count":2,"forks_count":0,"open_issues_count":1,"html_url":"https://github.com/Minecraftgoose/wuziqi2.5.4","homepage":"","topics":[],"fork":false,"archived":false,"size":108,"created_at":"2026-01-11T16:36:18Z","updated_at":"2026-06-28T00:36:57Z","default_branch":"main","readme":""},{"full_name":"Minecraftgoose/Zero-width-character","name":"Zero-width-character","description":"You can change the text to zero-width spaces or reverse it","language":"HTML","stargazers_count":0,"forks_count":0,"open_issues_count":0,"html_url":"https://github.com/Minecraftgoose/Zero-width-character","homepage":"https://hhdc148.github.io/Zero-width-character/","topics":[],"fork":true,"archived":false,"size":46,"created_at":"2026-09-22T05:12:21Z","updated_at":"2026-09-22T08:22:15Z","default_branch":"main","readme":""}];</script>
+<!-- USER_REPOS:END -->
+
+<script>
+/* =========================================================
+   作品集数据由每日 Action 预生成并直接写入本文件（window.USER_REPOS，
+   含仓库信息与 README），页面运行时不再请求 GitHub API。
+   ========================================================= */
+
+let REPOS = Array.isArray(window.USER_REPOS) ? window.USER_REPOS : [];
+const enc = s => encodeURIComponent(s);
+const state = { query:'', lang:'', sort:'stars' };
+const app = document.getElementById('app');
+
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const icon = n => '<span class="ms">'+n+'</span>';
+const fmtDate = d => d ? new Date(d).toLocaleDateString('zh-CN') : '—';
+
+/* ---------- data ---------- */
+/* 数据已由 Action 写入 window.USER_REPOS，这里不再发起任何网络请求 */
+function loadRepos(){
+  return REPOS;
+}
+
+/* ---------- routing ---------- */
+function route(){
+  const hash = decodeURIComponent(location.hash.replace(/^#/,'')) || '/';
+  const m = hash.match(/^\/w\/(.+)$/);
+  window.scrollTo(0,0);
+  document.querySelectorAll('.nav a').forEach(a=>a.classList.toggle('active', a.getAttribute('href')==='#/'));
+  if(m) renderDetail(decodeURIComponent(m[1]));
+  else renderList();
+}
+
+/* ---------- list view ---------- */
+function filtered(){
+  let list = REPOS.slice();
+  const q = state.query.trim().toLowerCase();
+  if(q) list = list.filter(r => (r.full_name+' '+(r.description||'')).toLowerCase().includes(q));
+  if(state.lang) list = list.filter(r => r.language===state.lang);
+  if(state.sort==='stars') list.sort((a,b)=>b.stargazers_count-a.stargazers_count);
+  else if(state.sort==='updated') list.sort((a,b)=>new Date(b.updated_at)-new Date(a.updated_at));
+  else if(state.sort==='name') list.sort((a,b)=>a.full_name.localeCompare(b.full_name));
+  return list;
+}
+
+const LANG_COLORS = {JavaScript:'#f1e05a',TypeScript:'#3178c6',Python:'#3572A5',HTML:'#e34c26',Go:'#00ADD8',CSS:'#563d7c',Shell:'#89e051',C:'#555555',Java:'#b07219',Vue:'#41b883'};
+/* 每位成员一个随机但固定的颜色（按用户名哈希取色，深浅主题下均为浅底深字） */
+const OWNER_COLORS = [
+  ['#FFE0E0','#8B0000'],['#DCEBFF','#00356B'],['#D9F7E4','#005A2B'],['#FFF0CC','#7A4B00'],
+  ['#EFDCFF','#4B0082'],['#D6F5F5','#005C5C'],['#FFE1EC','#8B1A4A'],['#ECEFD6','#556B00'],
+  ['#FFE8D6','#8A3B00'],['#E0E0FF','#2B2B7A']
+];
+const ownerColor = name => {
+  let h = 0;
+  for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) | 0;
+  const [bg, fg] = OWNER_COLORS[Math.abs(h) % OWNER_COLORS.length];
+  return `background:${bg};color:${fg}`;
+};
+
+function renderList(){
+  const langs = [...new Set(REPOS.map(r=>r.language).filter(Boolean))].sort();
+  const list = filtered();
+  const stars = REPOS.reduce((s,r)=>s+(r.stargazers_count||0),0);
+  app.innerHTML = `
+  <div class="route">
+    <div class="hero-head">
+      <div class="kicker">Open Source Works</div>
+      <h1>我们的全部作品</h1>
+      <p>我们在 GitHub 上的每一个仓库，都是一件作品。点开看看我们都做了些什么。</p>
+      <div class="counts">
+        <span><b>${REPOS.length}</b>个仓库</span>
+        <span><b>${stars}</b>Stars</span>
+        <span><b>${langs.length}</b>种语言</span>
+      </div>
+    </div>
+    <div class="toolbar">
+      <label class="search"><span class="ms">search</span><input id="q" type="search" placeholder="搜索作品名称或描述…" value="${esc(state.query)}" /></label>
+      <select id="lang" aria-label="语言筛选"><option value="">全部语言</option>${langs.map(l=>`<option value="${esc(l)}" ${state.lang===l?'selected':''}>${esc(l)}</option>`).join('')}</select>
+      <select id="sort" aria-label="排序"><option value="stars" ${state.sort==='stars'?'selected':''}>按 Stars</option><option value="updated" ${state.sort==='updated'?'selected':''}>最近更新</option><option value="name" ${state.sort==='name'?'selected':''}>按名称</option></select>
+    </div>
+    <div id="grid" class="grid">${list.length?list.map((r,i)=>cardHTML(r,i)).join(''):`<div class="empty"><span class="ms">search_off</span>没有匹配的作品</div>`}</div>
+  </div>`;
+
+  document.getElementById('q').addEventListener('input',e=>{state.query=e.target.value;refreshGrid();});
+  document.getElementById('lang').addEventListener('change',e=>{state.lang=e.target.value;refreshGrid();});
+  document.getElementById('sort').addEventListener('change',e=>{state.sort=e.target.value;refreshGrid();});
+  bindSpotlight();
+}
+function cardHTML(r,i){
+  const owner = r.full_name.split('/')[0];
+  const lang = r.language||'';
+  return `<a class="card" href="#/w/${enc(r.full_name)}" style="animation-delay:${Math.min(i*65,520)}ms;animation-duration:${380+(i%4)*110}ms">
+    <div class="card-top"><span class="owner-pill" style="${ownerColor(owner)}">${esc(owner)}</span>${lang?`<span style="font-size:12px;color:var(--on-surface-variant)"><i class="lang-dot" style="background:${LANG_COLORS[lang]||'#8A9C90'}"></i>${esc(lang)}</span>`:''}</div>
+    <h3>${esc(r.name||r.full_name.split('/')[1])}</h3>
+    <p>${esc(r.description||'暂无描述')}</p>
+    <div class="card-meta">
+      <span><span class="ms">star</span>${r.stargazers_count||0}</span>
+      <span><span class="ms">call_split</span>${r.forks_count||0}</span>
+      <span><span class="ms">schedule</span>${fmtDate(r.updated_at)}</span>
+    </div>
+  </a>`;
+}
+function refreshGrid(){
+  const list=filtered();
+  const grid=document.getElementById('grid');
+  grid.innerHTML=list.length?list.map((r,i)=>cardHTML(r,i)).join(''):`<div class="empty"><span class="ms">search_off</span>没有匹配的作品</div>`;
+  bindSpotlight();
+}
+function bindSpotlight(){
+  document.querySelectorAll('.card').forEach(c=>c.addEventListener('pointermove',e=>{
+    const b=c.getBoundingClientRect();
+    c.style.setProperty('--mx',(e.clientX-b.left)+'px');
+    c.style.setProperty('--my',(e.clientY-b.top)+'px');
+  }));
+}
+
+/* ---------- detail view ---------- */
+function renderDetail(fullName){
+  const r = REPOS.find(x=>x.full_name.toLowerCase()===fullName.toLowerCase());
+  if(!r){ app.innerHTML=`<div class="route"><a class="detail-back" href="#/">← 返回作品列表</a><div class="empty"><span class="ms">error</span>未找到该作品</div></div>`; return; }
+  const lang=r.language||'';
+  app.innerHTML = `<div class="route">
+    <a class="detail-back" href="#/"><span class="ms">arrow_back</span>返回作品列表</a>
+    <div class="detail-head">
+      <div class="detail-icon"><span class="ms">${r.fork?'fork_right':'folder_open'}</span></div>
+      <div><h1>${esc(r.full_name)}</h1><div class="desc">${esc(r.description||'这个仓库还没有填写描述。')}</div></div>
+    </div>
+    <div class="detail-stats">
+      <div class="ds"><b>${r.stargazers_count||0}</b><span>Stars</span></div>
+      <div class="ds"><b>${r.forks_count||0}</b><span>Forks</span></div>
+      <div class="ds"><b>${r.open_issues_count||0}</b><span>Issues</span></div>
+      <div class="ds"><b>${lang?esc(lang):'—'}</b><span>主要语言</span></div>
+      <div class="ds"><b>${fmtDate(r.created_at)}</b><span>创建于</span></div>
+      <div class="ds"><b>${fmtDate(r.updated_at)}</b><span>更新于</span></div>
+    </div>
+    ${(r.topics&&r.topics.length)?`<div class="topic-row">${r.topics.map(t=>`<span class="topic">${esc(t)}</span>`).join('')}</div>`:''}
+    <div class="detail-actions">
+      <a class="btn btn--filled" href="${esc(r.html_url)}" target="_blank" rel="noopener"><span class="ms">open_in_new</span>打开 GitHub 仓库</a>
+      ${r.homepage?`<a class="btn btn--outlined" href="${esc(r.homepage)}" target="_blank" rel="noopener"><span class="ms">public</span>访问项目主页</a>`:''}
+    </div>
+    <h2 class="section-title"><span class="ms">description</span>README</h2>
+    <div class="readme" id="readme"><div class="readme-loading"><span class="ms spin">progress_activity</span>正在读取 README…</div></div>
+  </div>`;
+  loadReadme(r.full_name);
+}
+
+function loadReadme(fullName){
+  const box=document.getElementById('readme');
+  if(!box) return;
+  const r = REPOS.find(x=>x.full_name.toLowerCase()===fullName.toLowerCase());
+  const md = r && r.readme;
+  box.innerHTML = md
+    ? md2html(md)
+    : `<p style="color:var(--on-surface-variant)">这个仓库没有 README。</p>`;
+}
+
+/* Markdown 渲染：marked.js（完整 GFM + 原始 HTML）+ DOMPurify 清洗 XSS */
+function md2html(md){
+  if(window.marked && window.DOMPurify){
+    marked.setOptions({ gfm:true, breaks:true });
+    return DOMPurify.sanitize(marked.parse(md));
+  }
+  return fallbackMd(md);
+}
+
+/* 备用手写解析器（marked CDN 不可用时使用） */
+function fallbackMd(md){
+  const lines=md.split('\n');
+  let out='',inCode=false,listType=null,i=0;
+  const inline=s=>s
+    .replace(/`([^`]+)`/g,'<code>$1</code>')
+    .replace(/\[([^\]]+)\]\(([^)]+)\)/g,(m,t,u)=>`<a href="${u.startsWith('http')?esc(u):'#'}" target="_blank" rel="noopener">${t}</a>`)
+    .replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>');
+  const closeList=()=>{ if(listType){out+=`</${listType}>`;listType=null;} };
+  const cells=l=>l.replace(/^\s*\|/,'').replace(/\|\s*$/,'').split('|').map(c=>c.trim());
+  while(i<lines.length){
+    const line=lines[i].replace(/\r$/,'');
+    if(/^```/.test(line)){ closeList(); out+=inCode?'</code></pre>':'<pre><code>'; inCode=!inCode; i++; continue; }
+    if(inCode){ out+=esc(line)+'\n'; i++; continue; }
+    if(/^\s*$/.test(line)){ closeList(); i++; continue; }
+    let m;
+    /* 表格：表头行 + 分隔行 */
+    if(/\|/.test(line) && i+1<lines.length && /^\s*\|?[\s:\-|]+\|[\s:\-|]*$/.test(lines[i+1]) && /-/.test(lines[i+1])){
+      closeList();
+      const head=cells(line), aligns=cells(lines[i+1]);
+      const alignAttr=a=>/^:-+:$/.test(a)?'center':/^-+:$/.test(a)?'right':'left';
+      out+='<table><thead><tr>'+head.map((h,c)=>`<th align="${alignAttr(aligns[c]||'')}">${inline(h)}</th>`).join('')+'</tr></thead><tbody>';
+      i+=2;
+      while(i<lines.length && /\|/.test(lines[i]) && !/^\s*$/.test(lines[i])){
+        out+='<tr>'+cells(lines[i]).map(c=>`<td>${inline(c)}</td>`).join('')+'</tr>';
+        i++;
+      }
+      out+='</tbody></table>';
+      continue;
+    }
+    if((m=line.match(/^(#{1,6})\s+(.*)$/))){ closeList(); const lv=m[1].length; out+=`<h${lv}>${inline(m[2])}</h${lv}>`; i++; continue; }
+    if(/^>\s?/.test(line)){ closeList(); out+=`<blockquote>${inline(line.replace(/^>\s?/,''))}</blockquote>`; i++; continue; }
+    if(/^---+$/.test(line)){ closeList(); out+='<hr>'; i++; continue; }
+    if((m=line.match(/^\s*[-*]\s+(.*)$/))){ if(listType!=='ul'){closeList();out+='<ul>';listType='ul';} out+=`<li>${inline(m[1])}</li>`; i++; continue; }
+    if((m=line.match(/^\s*\d+\.\s+(.*)$/))){ if(listType!=='ol'){closeList();out+='<ol>';listType='ol';} out+=`<li>${inline(m[1])}</li>`; i++; continue; }
+    closeList(); out+=`<p>${inline(line)}</p>`; i++;
+  }
+  closeList(); if(inCode) out+='</code></pre>';
+  return sanitizeHtml(out);
+}
+
+/* 只允许安全的 HTML 标签与属性，剔除脚本/事件/on* 与 javascript: 链接 */
+function sanitizeHtml(html){
+  const doc=new DOMParser().parseFromString('<div id="root">'+html+'</div>','text/html');
+  const root=doc.getElementById('root');
+  const allow=new Set(['A','B','STRONG','I','EM','U','S','DEL','BR','HR','P','DIV','SPAN','H1','H2','H3','H4','H5','H6','UL','OL','LI','BLOCKQUOTE','CODE','PRE','IMG','TABLE','THEAD','TBODY','TR','TH','TD','DETAILS','SUMMARY','SUB','SUP','KBD','CENTER','SMALL','ABBR','FIGURE','FIGCAPTION','MARK']);
+  const drop=new Set(['SCRIPT','STYLE','IFRAME','OBJECT','EMBED','LINK','META','FORM','INPUT','BUTTON','TEXTAREA','SELECT','SVG','MATH','BASE','NOSCRIPT','TEMPLATE']);
+  const attrs=new Set(['href','src','alt','title','width','height','align','colspan','rowspan','class','id']);
+  (function walk(node){
+    Array.prototype.slice.call(node.children).forEach(el=>{
+      if(drop.has(el.tagName)){ el.remove(); return; }
+      if(!allow.has(el.tagName)){ el.replaceWith.apply(el,Array.prototype.slice.call(el.childNodes)); return; }
+      Array.prototype.slice.call(el.attributes).forEach(a=>{
+        const n=a.name.toLowerCase(),v=a.value.trim();
+        if(n.startsWith('on') || !attrs.has(n)){ el.removeAttribute(a.name); return; }
+        if((n==='href'||n==='src') && /^(javascript|data|vbscript):/i.test(v)){ el.removeAttribute(a.name); return; }
+        if(n==='src' && !/^(https?:)?\/\//i.test(v) && !/^\//.test(v)){ el.removeAttribute(a.name); return; }
+      });
+      if(el.tagName==='A'){ el.setAttribute('target','_blank'); el.setAttribute('rel','noopener noreferrer'); }
+      walk(el);
+    });
+  })(root);
+  return root.innerHTML;
+}
+
+/* ---------- utils ---------- */
+
+/* ---------- init ---------- */
+(async function(){
+  /* theme */
+  const root=document.documentElement,themeBtn=document.getElementById('themeToggle'),themeIcon=document.getElementById('themeIcon');
+  const saved=localStorage.getItem('gh-theme'),prefersDark=matchMedia('(prefers-color-scheme: dark)').matches;
+  const setTheme=t=>{root.setAttribute('data-theme',t);themeIcon.textContent=t==='dark'?'light_mode':'dark_mode';document.querySelector('meta[name="theme-color"]').setAttribute('content',t==='dark'?'#0a0a0a':'#F8FBF9');localStorage.setItem('gh-theme',t);};
+  setTheme(saved||(prefersDark?'dark':'light'));
+  themeBtn.addEventListener('click',()=>setTheme(root.getAttribute('data-theme')==='dark'?'light':'dark'));
+
+  /* app bar + menu */
+  const bar=document.getElementById('appbar');
+  const scroll=()=>{bar.classList.toggle('scrolled',scrollY>8);const h=document.documentElement.scrollHeight-innerHeight;document.getElementById('progress').style.width=(h>0?scrollY/h*100:0)+'%';};
+  addEventListener('scroll',scroll,{passive:true});scroll();
+  const nav=document.getElementById('nav');
+
+  /* data（Action 已内联，无需请求） */
+  REPOS = loadRepos();
+  addEventListener('hashchange',route);
+  route();
+})();
+</script>
+</body>
+</html>

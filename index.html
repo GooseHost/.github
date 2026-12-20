@@ -7,9 +7,7 @@
 <title>GooseHost — 探索web的边界</title>
 <meta name="description" content="GooseHost 是一个开源开发者组织，打造轻盈、开放、好用的互联网工具。旗下产品包括 GooseHost 静态网站托管、CLI、开放 API 与社区广场。" />
 <link rel="icon" type="image/png" href="icons/icon-128x128.png" />
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@400;500&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet" />
+<link href="fonts/local.css" rel="stylesheet" />
 <style>
 /* ============================================================
    GooseHost org — MD3 tonal palette × brand green
@@ -100,13 +98,6 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .btn--outlined:hover{background:color-mix(in srgb,var(--md-sys-color-primary) 8%,transparent);border-color:var(--md-sys-color-primary)}
 .btn .ms{font-size:19px}
 
-/* splash */
-.splash{position:fixed;inset:0;z-index:200;background:var(--md-sys-color-surface);display:grid;place-items:center;transition:opacity .5s ease,visibility .5s}
-.splash.hide{opacity:0;visibility:hidden;pointer-events:none}
-.splash-inner{display:flex;flex-direction:column;align-items:center;gap:24px}
-.splash svg{width:180px;height:90px}
-.splash path{fill:none;stroke:var(--md-sys-color-primary);stroke-width:4;stroke-linecap:round;stroke-dasharray:320;stroke-dashoffset:320;animation:draw 1.2s ease forwards}
-@keyframes draw{to{stroke-dashoffset:0}}
 .brand-wordmark{width:210px;height:50px;background-color:var(--md-sys-color-primary);-webkit-mask:url('logo.svg') center/contain no-repeat;mask:url('logo.svg') center/contain no-repeat}
 
 /* app bar */
@@ -197,12 +188,22 @@ section{padding:72px 0}
 
 /* cta */
 .cta{padding-bottom:88px}
-.cta-card{background:linear-gradient(120deg,#00693E,#00492B);border-radius:var(--r-xl);padding:60px 40px;text-align:center;color:#FFFFFF;position:relative;overflow:hidden}
-.cta-card::before{content:"";position:absolute;width:420px;height:420px;border-radius:50%;background:rgba(255,255,255,.08);top:-220px;right:-120px}
-.cta-card>*{position:relative}
-.cta-card h2{font-size:clamp(26px,3.6vw,38px);letter-spacing:-.03em;margin-bottom:12px}
+.cta-card{background:linear-gradient(120deg,#00693E,#00492B,#00875A,#00693E);background-size:300% 300%;animation:ctaFlow 12s ease infinite;border-radius:var(--r-xl);padding:60px 40px;text-align:center;color:#FFFFFF;position:relative;overflow:hidden;isolation:isolate}
+@keyframes ctaFlow{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+.cta-blobs{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.cta-blobs span{position:absolute;border-radius:50%;filter:blur(3px)}
+.cta-blobs span:nth-child(1){width:320px;height:320px;background:radial-gradient(circle,rgba(123,227,166,.5),transparent 70%);top:-110px;left:-90px;animation:blob1 14s ease-in-out infinite}
+.cta-blobs span:nth-child(2){width:380px;height:380px;background:radial-gradient(circle,rgba(255,255,255,.2),transparent 70%);bottom:-170px;right:-110px;animation:blob2 18s ease-in-out infinite}
+.cta-blobs span:nth-child(3){width:220px;height:220px;background:radial-gradient(circle,rgba(139,233,184,.32),transparent 70%);top:25%;left:62%;animation:blob3 11s ease-in-out infinite}
+@keyframes blob1{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(45px,35px) scale(1.15)}66%{transform:translate(-20px,60px) scale(.9)}}
+@keyframes blob2{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-55px,-45px) scale(1.2)}}
+@keyframes blob3{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-70px,35px) scale(1.25)}}
+.cta-card>:not(.cta-blobs){position:relative;z-index:1}
+.cta-card h2{font-size:clamp(26px,3.6vw,38px);letter-spacing:-.03em;margin-bottom:12px;background:linear-gradient(90deg,#fff,#b9f2d2,#fff);background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:ctaShimmer 6s linear infinite}
+@keyframes ctaShimmer{to{background-position:200% center}}
 .cta-card p{font-size:16px;opacity:.9;margin-bottom:28px}
-.cta-card .btn{background:#FFFFFF;color:#00693E}
+.cta-card .btn{background:#FFFFFF;color:#00693E;transition:transform .2s,box-shadow .2s}
+.cta-card .btn:hover{transform:translateY(-3px);box-shadow:0 8px 24px rgba(0,0,0,.25)}
 
 /* footer */
 footer{background:var(--md-sys-color-surface-container-low);padding:52px 0 36px;text-align:center;font-size:13px;color:var(--md-sys-color-on-surface-variant);line-height:2}
@@ -220,8 +221,8 @@ footer a:hover{text-decoration:underline}
 
 /* ---------- Motion ---------- */
 .progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:150;background:var(--md-sys-color-primary);box-shadow:0 0 10px var(--md-sys-color-primary);transition:width .08s linear}
-.hero h1 .hl{background:linear-gradient(90deg,var(--md-sys-color-primary),var(--md-sys-color-tertiary),var(--md-sys-color-primary));background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shimmer 6s linear infinite}
-@keyframes shimmer{to{background-position:200% center}}
+.hero h1 .hl{background:linear-gradient(90deg,#ff4d6d,#ffb703,#7be3a6,#4cc9f0,#b388ff,#ff4d6d);background-size:300% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:colorShift 5s linear infinite}
+@keyframes colorShift{to{background-position:300% center}}
 .hero::before{transform:translateX(-50%) translateY(var(--hy,0px))}
 .product::before{content:"";position:absolute;inset:0;background:radial-gradient(380px circle at var(--mx,50%) var(--my,50%),color-mix(in srgb,var(--md-sys-color-primary) 14%,transparent),transparent 45%);opacity:0;transition:opacity .25s;pointer-events:none}
 .product:hover::before{opacity:1}
@@ -243,24 +244,18 @@ footer a:hover{text-decoration:underline}
   .menu-toggle{display:inline-grid}
 }
 @media(max-width:640px){section{padding:68px 0}.hero{min-height:calc(100vh - 64px);padding:64px 0 0}.stats{gap:36px}.cta-card{padding:44px 22px}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}.reveal,.code-body>div{opacity:1;transform:none}}
 </style>
 </head>
 <body>
 
 <div class="progress" id="progress"></div>
 
-<div class="splash" id="splash"><div class="splash-inner">
-  <svg viewBox="0 0 200 100" xmlns="http://www.w3.org/2000/svg"><path d="M 50,50 C 50,20 80,20 100,50 C 120,80 150,80 150,50 C 150,20 120,20 100,50 C 80,80 50,80 50,50 Z"/></svg>
-  <div class="brand-wordmark"></div>
-</div></div>
-
 <header class="appbar" id="appbar">
   <div class="appbar-inner">
     <a class="brand" href="#top" aria-label="GooseHost 首页"><span class="brand-wordmark"></span></a>
     <nav class="nav" id="nav" aria-label="主导航">
       <a href="#products">产品</a>
-      <a href="works.html">作品</a>
+      <a href="works/">作品</a>
       <a href="#about">关于我们</a>
       <a href="#opensource">开源</a>
       <a href="#community">社区</a>
@@ -281,12 +276,12 @@ footer a:hover{text-decoration:underline}
     <p class="hero-sub reveal">GooseHost 是一个由开发者组成的开源组织。<br>我们相信工具应当简单、免费、不打扰用户——从静态托管到开发者工具，持续造点好用的东西。</p>
     <div class="hero-cta reveal">
       <a href="#products" class="btn btn--filled"><span class="ms">grid_view</span>认识我们的产品</a>
-      <a href="works.html" class="btn btn--outlined"><span class="ms">apps</span>浏览全部作品</a>
+      <a href="works/" class="btn btn--outlined"><span class="ms">apps</span>浏览全部作品</a>
     </div>
     <div class="stats reveal">
       <div class="stat"><div class="num" id="statProducts" data-count="0">0</div><div class="lbl">产品与服务</div></div>
       <div class="stat"><div class="num" data-count="100" data-suffix="%">0</div><div class="lbl">开源精神</div></div>
-      <div class="stat"><div class="num">0</div><div class="lbl">广告与追踪</div></div>
+      <div class="stat"><div class="num" data-count="0" data-from="100">0</div><div class="lbl">广告与追踪</div></div>
     </div>
   </div>
 </section>
@@ -306,20 +301,20 @@ footer a:hover{text-decoration:underline}
           <span class="badge">旗舰</span>
         </div>
         <p>免费静态网站托管。粘贴 HTML 即部署，全球 CDN 加速，短链接分享，无广告无追踪。</p>
-        <div class="product-tags"><span class="tag">静态托管</span><span class="tag">全球 CDN</span><span class="tag">短链接</span><span class="tag">1GB 空间</span></div>
-        <a href="https://host.goose.cc.cd/" target="_blank" rel="noopener" class="product-link">访问产品 <span class="ms">arrow_forward</span></a>
+        <div class="product-tags"><span class="tag">静态托管</span><span class="tag">全球 CDN</span><span class="tag">短链接</span></div>
+        <a href="https://host.goose.gs.cn/" target="_blank" rel="noopener" class="product-link">访问产品 <span class="ms">arrow_forward</span></a>
       </article>
       <article class="product reveal">
         <div class="product-top">
-          <div class="product-icon"><span class="ms">terminal</span></div>
-          <h3>GooseHost CLI</h3>
+          <div class="product-icon"><span class="ms">download</span></div>
+          <h3>wxdl</h3>
         </div>
-        <p>命令行部署工具。一条命令把本地项目送上全球 CDN，也能接入 CI/CD 自动发布。</p>
-        <div class="product-tags"><span class="tag">Go 编写</span><span class="tag">命令行</span><span class="tag">CI/CD</span></div>
-        <a href="https://github.com/GooseHost/GooseHost-CLI" target="_blank" rel="noopener" class="product-link">查看仓库 <span class="ms">arrow_forward</span></a>
+        <p>微信视频号下载工具。单文件程序，支持 Linux 与 Windows 7 及以上，交互式或命令行均可下载。</p>
+        <div class="product-tags"><span class="tag">Go 编写</span><span class="tag">单文件</span><span class="tag">命令行</span></div>
+        <a href="https://github.com/GooseHost/wxdl" target="_blank" rel="noopener" class="product-link">查看仓库 <span class="ms">arrow_forward</span></a>
       </article>
     </div>
-    <div class="more-entry reveal"><a href="works.html" class="btn btn--outlined"><span class="ms">apps</span>查看更多作品 <span class="ms">arrow_forward</span></a></div>
+    <div class="more-entry reveal"><a href="works/" class="btn btn--outlined"><span class="ms">apps</span>查看更多作品 <span class="ms">arrow_forward</span></a></div>
   </div>
 </section>
 
@@ -376,6 +371,7 @@ footer a:hover{text-decoration:underline}
 <section class="cta">
   <div class="wrap">
     <div class="cta-card reveal">
+      <div class="cta-blobs" aria-hidden="true"><span></span><span></span><span></span></div>
       <h2>一起做点有意思的事</h2>
       <p>无论是用我们的产品，还是参与开发，GooseHost 都欢迎你。</p>
       <a href="https://github.com/GooseHost/" target="_blank" rel="noopener" class="btn btn--filled"><span class="ms">rocket_launch</span>从 GitHub 开始</a>
@@ -389,15 +385,10 @@ footer a:hover{text-decoration:underline}
   <div class="wrap">
     <div class="footer-links">
       <a href="#products">产品</a>
-      <a href="https://host.goose.cc.cd/docs/" target="_blank" rel="noopener">使用手册</a>
-      <a href="https://host.goose.cc.cd/api-docs/" target="_blank" rel="noopener">API 文档</a>
-      <a href="https://page.goose.cc.cd/md/cli/" target="_blank" rel="noopener">CLI 文档</a>
-      <a href="https://host.goose.cc.cd/changelog/" target="_blank" rel="noopener">更新日志</a>
-      <a href="https://host.goose.cc.cd/docs/?doc=terms" target="_blank" rel="noopener">用户协议</a>
       <a href="https://status.goose.cc.cd/" target="_blank" rel="noopener">系统状态</a>
       <a href="https://github.com/GooseHost/" target="_blank" rel="noopener">GitHub</a>
     </div>
-    © 2026 GooseHost · 探索web的边界 · <a href="https://icp.osjz.top/index.php?id=20260003" target="_blank" rel="noopener">松间备-20260003号</a>
+    © 2026 GooseHost · 探索web的边界
   </div>
 </footer>
 
@@ -420,11 +411,8 @@ window.addEventListener('scroll',onScroll,{passive:true});onScroll();
 /* mobile nav */
 const nav=document.getElementById('nav'),menuBtn=document.getElementById('menuToggle');menuBtn.addEventListener('click',()=>nav.classList.toggle('open'));nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>nav.classList.remove('open')));
 
-/* splash */
-window.addEventListener('load',()=>setTimeout(()=>document.getElementById('splash').classList.add('hide'),700));
-
 /* reveal + count-up */
-function countUp(el){const to=+el.dataset.count,suf=el.dataset.suffix||'';let s=null;const dur=1200;const step=t=>{if(!s)s=t;const p=Math.min((t-s)/dur,1);el.textContent=Math.round(to*(1-Math.pow(1-p,3)))+suf;if(p<1)requestAnimationFrame(step);};requestAnimationFrame(step);}
+function countUp(el){const to=+el.dataset.count,from=+(el.dataset.from||0),suf=el.dataset.suffix||'';let s=null;const dur=1400;const step=t=>{if(!s)s=t;const p=Math.min((t-s)/dur,1);const eased=1-Math.pow(1-p,3);el.textContent=Math.round(from+(to-from)*eased)+suf;if(p<1)requestAnimationFrame(step);};requestAnimationFrame(step);}
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){
   e.target.classList.add('in');
   if(e.target.classList.contains('stats'))e.target.querySelectorAll('[data-count]').forEach(countUp);
@@ -455,43 +443,13 @@ const secObs=new IntersectionObserver(es=>es.forEach(e=>{
 document.querySelectorAll('main section[id]').forEach(s=>secObs.observe(s));
 </script>
 
-<!-- ORG_REPOS:START -->
-<script>window.ORG_REPOS = [{"full_name":"GooseHost/GooseHost","name":"GooseHost","description":"GooseHost静态网站托管，无需服务器，搭建在cloudflare全球网络上","language":"JavaScript","stargazers_count":7,"forks_count":1,"open_issues_count":0,"html_url":"https://github.com/GooseHost/GooseHost","homepage":"https://host.goose.cc.cd/","topics":["goosehost"],"fork":false,"archived":false,"size":8557,"created_at":"2026-07-22T10:35:36Z","updated_at":"2026-12-06T13:03:25Z","default_branch":"main"},{"full_name":"GooseHost/.github","name":".github","description":"","language":"HTML","stargazers_count":0,"forks_count":0,"open_issues_count":0,"html_url":"https://github.com/GooseHost/.github","homepage":"","topics":[],"fork":false,"archived":false,"size":351,"created_at":"2026-12-06T13:04:57Z","updated_at":"2026-12-13T01:10:34Z","default_branch":"main"},{"full_name":"GooseHost/GooseHost-CLI","name":"GooseHost-CLI","description":"在终端快速管理站点","language":"Go","stargazers_count":0,"forks_count":0,"open_issues_count":0,"html_url":"https://github.com/GooseHost/GooseHost-CLI","homepage":"","topics":[],"fork":false,"archived":false,"size":21,"created_at":"2026-12-07T12:05:12Z","updated_at":"2026-12-07T12:12:43Z","default_branch":"main"}];</script>
-<!-- ORG_REPOS:END -->
-
-<!-- SITE_STATS:START -->
-<script>window.SITE_STATS = {"products":2,"repos":3,"stars":7,"languages":3,"updated":"2026-12-20T03:18:18.102Z"};</script>
-<!-- SITE_STATS:END -->
 <script>
 (function(){
   var grid=document.getElementById('productGrid');
   if(!grid) return;
-  var repos=Array.isArray(window.ORG_REPOS)?window.ORG_REPOS:[];
-  /* 已有手写展示的仓库不再重复添加 */
-  var handcrafted={ 'GooseHost/GooseHost':1, 'GooseHost/GooseHost-CLI':1 };
-  var extras=repos.filter(function(r){return !handcrafted[r.full_name] && !r.fork && r.name && r.name.charAt(0)!=='.';});
-  extras.sort(function(a,b){return (b.stargazers_count||0)-(a.stargazers_count||0);});
-  var esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
-  grid.insertAdjacentHTML('beforeend', extras.map(function(r){
-    var name=r.name||r.full_name.split('/')[1];
-    var lang=r.language||'';
-    var desc=r.description||'暂无描述';
-    return '<article class="product reveal">'+
-      '<div class="product-top"><div class="product-icon"><span class="ms">folder_open</span></div><h3>'+esc(name)+'</h3></div>'+
-      '<p>'+esc(desc)+'</p>'+
-      '<div class="product-tags">'+(lang?'<span class="tag">'+esc(lang)+'</span>':'')+
-        '<span class="tag"><span class="ms" style="font-size:14px">star</span>'+(r.stargazers_count||0)+'</span></div>'+
-      '<a href="'+esc(r.html_url)+'" target="_blank" rel="noopener" class="product-link">查看仓库 <span class="ms">arrow_forward</span></a>'+
-    '</article>';
-  }).join(''));
-
-  /* 统计数字由 Action 计算后写入 SITE_STATS，页面运行时不再请求 API */
+  /* 官网项目为手动维护，不再由 Action 自动更新 */
   var stat=document.getElementById('statProducts');
-  if(stat){
-    var stats=window.SITE_STATS||{};
-    var count=typeof stats.products==='number'?stats.products:grid.querySelectorAll('.product').length;
-    stat.setAttribute('data-count',count);
-  }
+  if(stat) stat.setAttribute('data-count', grid.querySelectorAll('.product').length);
 })();
 </script>
 </body>

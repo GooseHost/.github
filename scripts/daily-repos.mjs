@@ -2,7 +2,7 @@
 /**
  * 每日仓库同步（所有内容都由 Action 预生成并写进仓库，页面运行时不再请求 GitHub API）：
  *   GooseHost 组织仓库 + 真实统计 -> index.html
- *   Minecraftgoose 用户仓库 + README -> works.html
+ *   GooseHost 组织仓库 + 组织全部成员的个人仓库 + README -> works/index.html（动态抓取成员，成员公开后自动纳入）
  * 由 .github/workflows/daily-repos.yml 每天定时运行，也可本地 `node scripts/daily-repos.mjs`。
  */
 import fs from 'node:fs';
@@ -12,9 +12,10 @@ const ROOT = process.cwd();
 const API = 'https://api.github.com';
 const README_LIMIT = 40000; // 单个 README 最多嵌入的字符数，避免页面过大
 
+const ORG = 'GooseHost';
+// 官网首页项目为手动维护，不再自动同步；此处只同步作品集。
 const TARGETS = [
-  { file: 'index.html',  marker: 'ORG_REPOS',  endpoint: 'orgs/GooseHost/repos',       owner: 'GooseHost' },
-  { file: 'works.html',  marker: 'USER_REPOS', endpoint: 'users/Minecraftgoose/repos', owner: 'Minecraftgoose', withReadme: true }
+  { file: 'works/index.html', marker: 'USER_REPOS', withReadme: true }
 ];
 
 const authHeaders = () => ({
@@ -60,6 +61,28 @@ async function fetchRepos(endpoint, owner) {
   return [...map.values()].map(slim);
 }
 
+/* 动态抓取组织全部成员：优先尝试含私有成员（filter=all，需 members:read 权限），
+   失败则降级为公开成员。这样成员日后公开后无需改代码即可自动纳入作品集。 */
+async function fetchOrgMembers(org) {
+  const members = new Map();
+  const variants = ['filter=all&', '']; // 先全量，再公开
+  for (const variant of variants) {
+    let full = false;
+    for (let page = 1; page <= 10; page++) {
+      const url = `${API}/orgs/${org}/members?${variant}per_page=100&page=${page}`;
+      const res = await fetch(url, {
+        headers: { Accept: 'application/vnd.github+json', ...authHeaders() }
+      });
+      if (!res.ok) break; // 权限不足/出错则切换到下一种 variant
+      const data = await res.json();
+      data.forEach(m => members.set(m.login, m));
+      if (data.length < 100) { full = true; break; }
+    }
+    if (full) break;
+  }
+  return [...members.values()];
+}
+
 /* 并发受限的 map，避免一次性打出几十个请求 */
 async function mapLimit(items, limit, fn) {
   const out = new Array(items.length);
@@ -89,18 +112,6 @@ async function fetchReadme(fullName) {
   }
 }
 
-/* 真实统计：只把「非 fork + 非点开头」的仓库算作产品，与页面展示规则一致 */
-function computeStats(repos) {
-  const products = repos.filter(r => !r.fork && r.name && !r.name.startsWith('.'));
-  return {
-    products: products.length,
-    repos: repos.length,
-    stars: repos.reduce((s, r) => s + (r.stargazers_count || 0), 0),
-    languages: [...new Set(repos.map(r => r.language).filter(Boolean))].length,
-    updated: new Date().toISOString()
-  };
-}
-
 function embed(file, marker, value) {
   const p = path.join(ROOT, file);
   let html = fs.readFileSync(p, 'utf8');
@@ -114,22 +125,26 @@ function embed(file, marker, value) {
 }
 
 (async () => {
-  let orgRepos = [];
-  for (const t of TARGETS) {
-    let repos = await fetchRepos(t.endpoint, t.owner);
-    if (t.marker === 'ORG_REPOS') orgRepos = repos;
-    if (t.withReadme) {
-      const readmes = await mapLimit(repos, 6, r => fetchReadme(r.full_name));
-      repos = repos.map((r, i) => ({ ...r, readme: readmes[i] }));
-      console.log(`${t.file}: README ${readmes.filter(Boolean).length}/${repos.length}`);
-    }
-    embed(t.file, t.marker, repos);
-    console.log(`${t.file}: 写入 ${repos.length} 个仓库`);
-  }
+  // 作品集 = 组织仓库 + 全部成员的个人仓库，按 full_name 去重。
+  // 成员列表动态抓取，日后成员公开后自动纳入，无需改代码。
+  const orgRepos = await fetchRepos(`orgs/${ORG}/repos`, ORG);
+  const members = await fetchOrgMembers(ORG);
+  console.log(`组织成员 (${members.length}): ${members.map(m => m.login).join(', ') || '无'}`);
+  const memberRepos = await mapLimit(members, 5, m => fetchRepos(`users/${m.login}/repos`, m.login));
+  const byFullName = new Map();
+  [...orgRepos, ...memberRepos.flat()].forEach(r => byFullName.set(r.full_name, r));
+  let repos = [...byFullName.values()];
 
-  const stats = computeStats(orgRepos);
-  embed('index.html', 'SITE_STATS', stats);
-  console.log(`index.html: 统计 ${JSON.stringify(stats)}`);
+  for (const t of TARGETS) {
+    let out = repos;
+    if (t.withReadme) {
+      const readmes = await mapLimit(out, 6, r => fetchReadme(r.full_name));
+      out = out.map((r, i) => ({ ...r, readme: readmes[i] }));
+      console.log(`${t.file}: README ${readmes.filter(Boolean).length}/${out.length}`);
+    }
+    embed(t.file, t.marker, out);
+    console.log(`${t.file}: 写入 ${out.length} 个仓库`);
+  }
 })().catch(e => {
   console.error('同步失败:', e.message);
   process.exit(1);

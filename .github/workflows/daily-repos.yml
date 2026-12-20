@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: write
+  members: read
 
 jobs:
   sync:
@@ -30,7 +31,7 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email 'github-actions[bot]@users.noreply.github.com'
-          git add index.html works.html
+          git add works/index.html
           if ! git diff --cached --quiet; then
             git commit -m 'chore: 每日同步仓库数据'
             git push

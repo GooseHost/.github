@@ -1,27 +1,16 @@
 #!/usr/bin/env node
 /**
- * 每日仓库同步（所有内容都由 Action 预生成并写进仓库，页面运行时不再请求 GitHub API）：
- *   GooseHost 组织仓库 + 真实统计 -> index.html
- *   GooseHost 组织仓库 + 组织全部成员的个人仓库 + README -> works/index.html（动态抓取成员，成员公开后自动纳入）
+ * 每日同步 GooseHost 及其成员的公开作品、README 和 Releases（含附件），
+ * 写入独立数据文件。页面运行时不请求 GitHub API。
  * 由 .github/workflows/daily-repos.yml 每天定时运行，也可本地 `node scripts/daily-repos.mjs`。
  */
 import fs from 'node:fs';
-import path from 'node:path';
-
-const ROOT = process.cwd();
-const API = 'https://api.github.com';
-const README_LIMIT = 40000; // 单个 README 最多嵌入的字符数，避免页面过大
+import { fileURLToPath } from 'node:url';
+import { fetchReleases, githubError, githubFetch, githubList, reposScript } from './github.mjs';
 
 const ORG = 'GooseHost';
-// 官网首页项目为手动维护，不再自动同步；此处只同步作品集。
-const TARGETS = [
-  { file: 'works/index.html', marker: 'USER_REPOS', withReadme: true }
-];
-
-const authHeaders = () => ({
-  'User-Agent': 'goosehost-daily-repos',
-  ...(process.env.GITHUB_TOKEN ? { Authorization: `Bearer ${process.env.GITHUB_TOKEN}` } : {})
-});
+const OUTPUT = fileURLToPath(new URL('../data/repos.js', import.meta.url));
+const README_LIMIT = 40000;
 
 const slim = r => ({
   full_name: r.full_name,
@@ -43,44 +32,17 @@ const slim = r => ({
 });
 
 async function fetchRepos(endpoint, owner) {
-  const out = [];
-  for (let page = 1; page <= 10; page++) {
-    const res = await fetch(`${API}/${endpoint}?per_page=100&page=${page}&type=all`, {
-      headers: { Accept: 'application/vnd.github+json', ...authHeaders() }
-    });
-    if (!res.ok) throw new Error(`${endpoint} page ${page}: HTTP ${res.status}`);
-    const data = await res.json();
-    out.push(...data);
-    if (data.length < 100) break;
-  }
-  // 只保留目标 owner 名下的仓库（users/.../repos?type=all 会混入其所属组织的仓库）
-  const owned = out.filter(r => r.owner && r.owner.login === owner);
-  // 去重
-  const map = new Map();
-  owned.forEach(r => map.set(r.full_name, r));
-  return [...map.values()].map(slim);
+  const repos = await githubList(`${endpoint}?type=all`);
+  return repos.filter(r => r.private === false && r.owner?.login === owner).map(slim);
 }
 
-/* 动态抓取组织全部成员：优先尝试含私有成员（filter=all，需 members:read 权限），
-   失败则降级为公开成员。这样成员日后公开后无需改代码即可自动纳入作品集。 */
 async function fetchOrgMembers(org) {
-  const members = new Map();
-  const variants = ['filter=all&', '']; // 先全量，再公开
-  for (const variant of variants) {
-    let full = false;
-    for (let page = 1; page <= 10; page++) {
-      const url = `${API}/orgs/${org}/members?${variant}per_page=100&page=${page}`;
-      const res = await fetch(url, {
-        headers: { Accept: 'application/vnd.github+json', ...authHeaders() }
-      });
-      if (!res.ok) break; // 权限不足/出错则切换到下一种 variant
-      const data = await res.json();
-      data.forEach(m => members.set(m.login, m));
-      if (data.length < 100) { full = true; break; }
-    }
-    if (full) break;
+  try {
+    return await githubList(`orgs/${org}/members?filter=all`);
+  } catch (e) {
+    if (e.rateLimited || ![403, 404].includes(e.status)) throw e;
+    return githubList(`orgs/${org}/public_members`);
   }
-  return [...members.values()];
 }
 
 /* 并发受限的 map，避免一次性打出几十个请求 */
@@ -98,30 +60,21 @@ async function mapLimit(items, limit, fn) {
 }
 
 async function fetchReadme(fullName) {
-  try {
-    const res = await fetch(`${API}/repos/${fullName}/readme`, {
-      headers: { Accept: 'application/vnd.github.raw+json', ...authHeaders() }
-    });
-    if (!res.ok) return '';
-    let md = await res.text();
-    if (md.length > README_LIMIT) md = md.slice(0, README_LIMIT) + '\n\n> README 过长，已截断。';
-    return md;
-  } catch (e) {
-    console.warn(`  ! README ${fullName}: ${e.message}`);
-    return '';
-  }
+  const res = await githubFetch(`repos/${fullName}/readme`, 'application/vnd.github.raw+json');
+  if (res.status === 404) return '';
+  if (!res.ok) throw githubError(res);
+  const md = await res.text();
+  return md.length > README_LIMIT ? md.slice(0, README_LIMIT) + '\n\n> README 过长，已截断。' : md;
 }
 
-function embed(file, marker, value) {
-  const p = path.join(ROOT, file);
-  let html = fs.readFileSync(p, 'utf8');
-  // 转义 < 防止 description / README 中的 </script> 提前闭合脚本
-  const json = JSON.stringify(value, null, 0).replace(/</g, '\\u003c');
-  const block = `<!-- ${marker}:START -->\n<script>window.${marker} = ${json};</script>\n<!-- ${marker}:END -->`;
-  const re = new RegExp(`<!-- ${marker}:START -->[\\s\\S]*?<!-- ${marker}:END -->`);
-  if (!re.test(html)) throw new Error(`未找到标记 ${marker}（文件 ${file}）`);
-  html = html.replace(re, block);
-  fs.writeFileSync(p, html, 'utf8');
+function writeRepos(repos) {
+  const temp = `${OUTPUT}.${process.pid}.tmp`;
+  try {
+    fs.writeFileSync(temp, reposScript(repos), 'utf8');
+    fs.renameSync(temp, OUTPUT);
+  } finally {
+    fs.rmSync(temp, { force: true });
+  }
 }
 
 (async () => {
@@ -133,18 +86,14 @@ function embed(file, marker, value) {
   const memberRepos = await mapLimit(members, 5, m => fetchRepos(`users/${m.login}/repos`, m.login));
   const byFullName = new Map();
   [...orgRepos, ...memberRepos.flat()].forEach(r => byFullName.set(r.full_name, r));
-  let repos = [...byFullName.values()];
-
-  for (const t of TARGETS) {
-    let out = repos;
-    if (t.withReadme) {
-      const readmes = await mapLimit(out, 6, r => fetchReadme(r.full_name));
-      out = out.map((r, i) => ({ ...r, readme: readmes[i] }));
-      console.log(`${t.file}: README ${readmes.filter(Boolean).length}/${out.length}`);
-    }
-    embed(t.file, t.marker, out);
-    console.log(`${t.file}: 写入 ${out.length} 个仓库`);
-  }
+  const repos = await mapLimit([...byFullName.values()], 5, async r => ({
+    ...r,
+    readme: await fetchReadme(r.full_name),
+    releases: await fetchReleases(r.full_name)
+  }));
+  writeRepos(repos);
+  const releases = repos.flatMap(r => r.releases);
+  console.log(`data/repos.js: ${repos.length} 个仓库，${releases.length} 个 Release，${releases.reduce((n, r) => n + r.assets.length, 0)} 个附件`);
 })().catch(e => {
   console.error('同步失败:', e.message);
   process.exit(1);

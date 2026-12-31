@@ -21,7 +21,7 @@ jobs:
         with:
           node-version: '20'
 
-      - name: 拉取 GitHub 仓库并写入页面
+      - name: 同步仓库、README、Releases 和附件
         run: node scripts/daily-repos.mjs
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -30,7 +30,7 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email 'github-actions[bot]@users.noreply.github.com'
-          git add works/index.html
+          git add data/repos.js
           if ! git diff --cached --quiet; then
             git commit -m 'chore: 每日同步仓库数据'
             git push
